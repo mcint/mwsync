@@ -25,7 +25,11 @@ state. Current code should detect it and produce a friendly migration/reset
 error, not silently read it.
 
 ## Build, Test, and Development Commands
-Use Python 3 directly; there is no build system.
+Use Python 3 directly; there is no build system. Each script also carries a
+`#!/usr/bin/env -S uv run --script` shebang with PEP 723 inline metadata, so
+`./mwsync.py ...`, `./ledecopy.py ...`, and `./catmgr.py ...` work directly
+when [`uv`](https://docs.astral.sh/uv/) is installed — uv provisions PyYAML
+in an isolated per-script environment.
 
 - `python3 -m py_compile mwsync.py ledecopy.py`: syntax check both scripts.
 - `python3 mwsync.py --help`: show mwsync subcommands.

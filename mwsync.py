@@ -1,4 +1,10 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.9"
+# dependencies = [
+#     "PyYAML",
+# ]
+# ///
 """
 mwsync.py — Per-article local ↔ MediaWiki sync tool.
 
