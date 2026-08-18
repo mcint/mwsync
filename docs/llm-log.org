@@ -38,3 +38,4 @@ Conventions:
 ** Claude [2026-06-07 Sun 23:23 PDT]: Added ElectoramaNews feature requests to the =rcmgr.py= specification.
 ** ChatGPT [2026-06-07 Sun 23:33 PDT]: Added per-editor summary generation to =rcmgr.py= and its tests.
 ** ChatGPT [2026-08-01 Sat 21:13 PDT]: Added =info= and expanded =status= with URLs, revision provenance, JSON output, and tests.
+** Claude [2026-08-17 Mon 18:34 PDT]: Reframed root =CLAUDE.md= for the merged repository — two-generation scope, combined check/CI baseline, checkout-local symlink warnings, and the previously undocumented =catmgr.py= / =rcmgr.py= / =wikimgr.py= tools; repointed both =CLAUDE.md= files at the now-top-level =tasks.org=.

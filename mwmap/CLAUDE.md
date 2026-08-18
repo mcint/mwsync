@@ -16,8 +16,9 @@ see `docs/repository-merge.md` for the import record). It is the intended
 next-generation replacement for the repo-root legacy `mwsync.py` — read the
 repo-root `CLAUDE.md` for that implementation, and the repo-root
 `docs/coexistence.md` for the rules when both tools manage the same working
-files during the transition. `tasks.org` here is the locked roadmap for that
-transition.
+files during the transition. The repo-root `tasks.org` is the locked roadmap
+for that transition; it moved up out of this subdirectory on 2026-08-17, so
+older references to `mwmap/tasks.org` mean that same file.
 
 `src/mwmap/` is the current CLI implementation. The root `mwmap.py` is a thin
 source-checkout entry point (adds `src/` to `sys.path`, calls `mwmap.cli.main()`)
@@ -25,19 +26,23 @@ that the tests hardcode as `PROJECT_ROOT / "mwmap.py"`; the `mwmap` shell
 wrapper calls `python3 mwmap.py`. Locally, `mwm` is often used as a shorthand
 alias for `mwmap.py` in examples and conversation — the two names are
 interchangeable. This subdirectory also holds design docs (`README.md`,
-`docs/`), contributor guidance (`AGENTS.md`, `GEMINI.md`), a roadmap
-(`tasks.org`, task IDs locked as of 2026-08-13), and a pytest suite. Much of
-`git log` is still design history rather than implementation history.
+`docs/`), contributor guidance (`AGENTS.md`, `GEMINI.md`), and a pytest suite;
+the roadmap it follows lives at the repo root (`../tasks.org`, task IDs locked
+as of 2026-08-13). Much of `git log` is still design history rather than
+implementation history.
 
 ## Commands
 
-- `python3 -m pytest -q` — run the full test suite (fast, offline; see Testing below).
+- `python3 -m pytest -q` — run this subtree's suite, from `mwmap/` (fast, offline; see Testing below). Run from the repo root it collects the legacy `tests/` suite too.
 - `python3 -m pytest -q tests/test_mediawiki.py::test_name` — run a single test.
 - `python3 mwmap.py --help` — show the current CLI surface.
 - `python3 mwmap.py init && python3 mwmap.py clone https://electowiki.org/wiki/California` — smoke-test the first networked clone workflow.
 - `rg <term>` — search repository text.
 
-There is no build system, package metadata, formatter, or linter configured yet.
+There is no build system, package metadata, or formatter configured yet. Lint
+is configured one level up and does cover this subtree: run
+`ruff check --no-cache .` from the repo root (`ruff.toml`, enforced by
+`.github/workflows/checks.yml`).
 
 ## Command surface
 
@@ -114,7 +119,8 @@ init/remote/status path, and README.md for the full worked command list.
   load-bearing `version:` field** — legacy mappings are recognized by top-level
   `remote`/`pageid`/`base_revid`; multi-upstream mappings by an `upstreams:`
   map. `migrate` rewrites old shapes to the new one; ordinary reads don't
-  silently upgrade. `tasks.org` tracks the in-flight task breakdown for this.
+  silently upgrade. The repo-root `tasks.org` tracks the in-flight task
+  breakdown for this.
 - Source layout and call stack:
   ```
   mwmap.py -> mwmap.cli.main() -> mwmap.commands.<verb>.run_*(args)
@@ -151,6 +157,11 @@ init/remote/status path, and README.md for the full worked command list.
   make a change safely, stop and ask first. This matters most for sync, merge,
   page-identity, and revision-state behavior. Each test starts with a short
   (<500 char) comment stating its intent. See `docs/testing.md`.
+- **11 tests fail on purpose.** `tests/test_multi_upstream.py` plus
+  `test_mediawiki.py::test_create_page_uses_title_and_createonly` are written-
+  ahead specifications for root `tasks.org` task `t0002` (multi-upstream). That
+  is the expected baseline until `t0002` lands — don't delete or skip them, and
+  report new failures separately from those 11.
 - Tests mix subprocess CLI tests (`tests/test_mwmap_cli.py`, spawning
   `mwmap.py`) with in-process unit tests that import `mwmap.*` directly
   (`tests/conftest.py` puts `src/` on `sys.path`). `tests/conftest.py` also
@@ -166,9 +177,9 @@ init/remote/status path, and README.md for the full worked command list.
   algorithms) versus what must be re-homed (anything touching page identity,
   config shape, or storage — mwmap uses stable pageids and `mwmap.yaml`, not
   mwsync's title-derived keys and `refs/base`/`refs/upstream` files). It's
-  editable in-repo now (e.g. `tasks.org` task `t0004.4` depends on that), but
+  editable in-repo now (e.g. root `tasks.org` task `t0004.4` depends on that), but
   people coexist on its current behavior — see the repo-root `CLAUDE.md` and
-  `docs/coexistence.md` before changing it, and don't rename or remove it
+  repo-root `docs/coexistence.md` before changing it, and don't rename or remove it
   outside the `t0007` naming cutover.
 - Commit messages: concise, sentence-style summaries, no prefixes (e.g.
   "Clarify relationship between mwsync and mwmap"). Recent multi-model commits
