@@ -9,7 +9,7 @@ This repository holds two generations of the same tool, both usable today:
 - **Legacy, established:** `mwsync.py` plus its sister scripts (`ledecopy.py`, `catmgr.py`, `rcmgr.py`, `wikimgr.py`) at the repo root, documented in `docs/` and tested by `tests/`.
 - **Next generation:** `mwmap/`, imported as a subtree on the `mwmap` branch (not yet merged to `main`; `mwmap/docs/repository-merge.md` is the import record). It carries its own `mwmap/CLAUDE.md`, `mwmap/AGENTS.md`, `mwmap/docs/`, and `mwmap/tests/` — read `mwmap/CLAUDE.md` before working under `mwmap/`.
 
-`mwmap` was always meant as "mwsync next generation", and this branch is now the development authority for both sides — no new implementation commits belong in the standalone pre-merge checkout. `tasks.org` at the repo root is the shared locked roadmap (task IDs locked 2026-08-13; the file moved up out of `mwmap/` on 2026-08-17, so `README.md`, `AGENTS.md`, `docs/coexistence.md`, and `mwmap/docs/` may still cite the old `mwmap/tasks.org` path). The naming cutover, where the next-generation tool takes over the `mwsync` name, is task `t0007`; until then legacy commands and state formats stay supported.
+`mwmap` was always meant as "mwsync next generation", and this branch is now the development authority for both sides — no new implementation commits belong in the standalone pre-merge checkout. `tasks.org` at the repo root is the shared locked roadmap (task IDs locked 2026-08-13; it moved up out of `mwmap/` on 2026-08-17, so older references to `mwmap/tasks.org` mean this file). The naming cutover, where the next-generation tool takes over the `mwsync` name, is task `t0007`; until then legacy commands and state formats stay supported.
 
 The merge is deliberately partial. `docs/` and `mwmap/docs/`, `tests/` and `mwmap/tests/`, and the per-level `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` files are still parallel trees; consolidating them is planned work, not done. Don't cross-wire them ad hoc — put root-side material at the root and `mwmap`-side material under `mwmap/`.
 
@@ -84,7 +84,7 @@ Spec: `docs/ledecopy.md`. enwiki and electowiki API endpoints are hardcoded.
 
 Things to know when working on it:
 
-- **Imports from `mwsync.py` directly**, including private-named helpers (`_parse_article_name`, `_atomic_write`, `_fetch_page`, plus `load_config` / `save_config` / `minimal_config` / `USER_AGENT`). The spec calls this out as intentional — they share state via `mwsync.yaml` and are not a public/private boundary.
+- **Imports from `mwsync.py` directly**, including private-named helpers (`_article_fields_from_title`, `_atomic_write`, `_fetch_page`, plus `load_config` / `save_config` / `minimal_config` / `USER_AGENT`). The spec calls this out as intentional — they share state via `mwsync.yaml` and are not a public/private boundary.
 - **No override flag.** Pre-flight refuses if the local `.mw` exists, the article key is already in `mwsync.yaml`, the enwiki source is a redirect, or the electowiki page exists. Adding `--force` is in Future Directions; don't add one without a spec change.
 - **Top-of-page template stripper is intentionally narrow.** A small allowlist (`STRIP_EXACT_NAMES` plus `infobox ` and `pp-` prefixes), brace-matched, and stops at the first non-template, non-comment, non-whitespace token. The spec frames this as conservative on purpose — replacing it with a real wikitext parser is in Future Directions.
 - **HTML-comment passthrough in the stripper.** Top-of-page `<!-- ... -->` runs are skipped so a comment doesn't block detection of the infobox below it. Preserve this when touching `_strip_top_templates`.
@@ -108,4 +108,4 @@ These are read-only against the wiki — none of them edit pages. `tests/test_rc
 
 For root-side changes, at minimum run `python3 -m py_compile mwsync.py ledecopy.py`, the affected test file, and exercise the affected subcommand, ideally with `--dry-run` where supported and in a temp directory rather than a live working copy.
 
-Session activity is logged in org files: `docs/llm-log.org` for root-side work and `mwmap/docs/llm-log.org` for `mwmap/`-side work. Add one dated entry per change under the current heading.
+Session activity is logged in `docs/llm-log.org` — one dated line per substantive change, appended under `* LLM log`, ending with an area tag (`:mwsync:`, `:mwmap:`, or `:repo:`). It covers both trees: the separate `mwmap/docs/llm-log.org` was merged into it on 2026-08-17. `mwmap/docs/llm-summary.org` is a different thing — a periodic current-state assessment — and stays where it is.

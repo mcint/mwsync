@@ -187,13 +187,17 @@ init/remote/status path, and README.md for the full worked command list.
 
 ## Multi-LLM collaboration
 
-This repo is edited by several models (ChatGPT, Gemini, Claude). `docs/llm-log.org`
-is a shared work log. **After a substantive change, add your own one-line entry**
-in its Org format:
+This repo is edited by several models (ChatGPT, Gemini, Claude). The shared work
+log is the repo-root `../docs/llm-log.org` — the former `mwmap/docs/llm-log.org`
+was merged into it on 2026-08-17. **After a substantive change, add your own
+one-line entry** in its Org format, ending with the area tag:
 
 ```
-** Claude [YYYY-MM-DD Ddd HH:MM]: short description of the substantive change
+** Claude [YYYY-MM-DD Ddd HH:MM TZ]: short description of the substantive change :mwmap:
 ```
 
-One entry per substantive edit (skip trivial churn). Log only your *own* work —
-do not write entries on another model's behalf.
+Use `:mwmap:` for work in this subtree, `:repo:` when the change also touches
+the root-level legacy tools. One entry per substantive edit (skip trivial
+churn). Log only your *own* work — do not write entries on another model's
+behalf. `docs/llm-summary.org` (the periodic current-state assessment) stays
+here and was not merged.

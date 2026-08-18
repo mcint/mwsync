@@ -34,7 +34,7 @@ Use only one implementation at a time for a given file:
 
 Never run simultaneous write operations against the same working file. Until
 cross-tool base-drift detection is implemented, switching tools requires manual
-care; see `mwmap/tasks.org` tasks `t0003.4` and `t0004`.
+care; see `tasks.org` tasks `t0003.4` and `t0004`.
 
 ## Source Authority
 

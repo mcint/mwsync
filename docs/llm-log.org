@@ -1,41 +1,143 @@
 #+TITLE: mwsync LLM log
 
 * About this log
-A running work log for =mwsync=. This log was reconstructed retroactively on
-2026-08-01 from the repository's Git history. Historical timestamps are Git
-commit timestamps, and model attribution is taken from commit subjects or
-bodies; the June 2 remote-change entry is explicitly marked uncertain because
-its commit message says "ChatGPT, I think".
+A running work log for this repository, which holds both the established
+=mwsync.py= CLI at the root and its next-generation replacement under =mwmap/=.
 
 Each entry is a single line describing one substantive repository edit:
 
-: ** Name [YYYY-MM-DD Ddd HH:MM TZ]: short description of the substantive change
+: ** Name [YYYY-MM-DD Ddd HH:MM TZ]: short description of the substantive change :tag:
 
 Conventions:
 - One entry per substantive LLM-assisted repository edit, newest last.
 - Speakers are the assisting models: ChatGPT, Codex, Gemini, and Claude.
-- Historical timestamps come from =git log=; current entries should use local time.
-- Descriptions are kept brief and identify the affected command, file, or design.
+- Each model logs its *own* work. Models should not write entries on another
+  model's behalf, except for an explicitly labeled backfill.
+- Descriptions are kept brief — roughly the first line of a good Git commit
+  message — and identify the affected command, file, or design.
+- Timestamps use local time. Historical entries reconstructed from =git log=
+  carry that commit's timestamp.
+- Each entry ends with one area tag: =:mwsync:= for the root-level legacy tools,
+  =:mwmap:= for the next-generation subtree, =:repo:= for work spanning both.
+
+** Merge note (Claude, 2026-08-17)
+This file is the merger of two logs: this one, kept for =mwsync= since the
+project began, and =mwmap/docs/llm-log.org=, kept for =mwmap= while it was a
+standalone repository and then for its subtree after the 2026-08-13 import.
+Entries are interleaved by timestamp and their text is verbatim from the source
+logs; only the area tags are new. Entries predating the import are tagged by
+which log they came from, later ones by what they actually touched.
+
+Paths inside older =:mwmap:= entries are relative to what is now =mwmap/= — for
+example =docs/architecture.md= in a June 2026 entry means
+=mwmap/docs/architecture.md=. =mwmap/docs/llm-summary.org=, the periodic
+current-state assessment that complements this log, was not merged and stays
+where it is.
+
+** Reconstruction notes
+The =:mwsync:= entries before 2026-08-01 were reconstructed retroactively on
+2026-08-01 from the repository's Git history. Their timestamps are Git commit
+timestamps and model attribution is taken from commit subjects or bodies; the
+June 2 remote-change entry is explicitly marked uncertain because its commit
+message says "ChatGPT, I think".
+
+Claude likewise bootstrapped the =:mwmap:= log on 2026-06-11 at RobLa's
+request, reconstructing the ChatGPT entries before that date from git history
+and working-tree evidence. They are a best-effort reconstruction, not
+self-authored entries by that model, and may not capture the model's own
+framing of its work. Gemini's entries for 2026-06-03 were re-verified and
+adopted by Gemini on 2026-06-11.
 
 * LLM log
-** ChatGPT [2026-06-01 Mon 21:42 PDT]: [Reconstructed from git log] Normalized final newlines during merge operations.
-** ChatGPT [2026-06-01 Mon 21:55 PDT]: Made =mws diff= work without requiring a specific wiki page.
-** ChatGPT [2026-06-02 Tue 01:41 PDT]: Updated =mws preview= to work with uncommitted local content and revised its documentation.
-** ChatGPT [2026-06-02 Tue 01:43 PDT]: Added a remote-change message to preview output and documentation (model attribution uncertain in the commit subject).
-** Claude and Gemini [2026-06-03 Wed 14:36 PDT]: Added separate Claude and Gemini migration plans for the next-generation architecture.
-** ChatGPT [2026-06-03 Wed 16:12 PDT]: Revised the =mwsync-ng= architecture plans and added the missing ChatGPT plan.
-** ChatGPT [2026-06-03 Wed 17:07 PDT]: Refined the migration design in response to ChatGPT's implementation questions.
-** Claude [2026-06-03 Wed 18:04 PDT]: Revised the next-generation migration design and Claude guidance.
-** Claude [2026-06-07 Sun 17:02 PDT]: Created the initial =rcmgr.py= specification.
-** Gemini [2026-06-07 Sun 17:14 PDT]: Added Gemini's review and design suggestions to =docs/rcmgr.md=.
-** ChatGPT [2026-06-07 Sun 17:21 PDT]: Added implementation questions to the =rcmgr.py= specification.
-** ChatGPT [2026-06-07 Sun 17:53 PDT]: Reworked the =rcmgr.py= specification through an iterative design exchange.
-** Claude [2026-06-07 Sun 17:56 PDT]: Revised the =rcmgr.py= specification based on Claude's implementation pass.
-** Claude [2026-06-07 Sun 18:37 PDT]: Simplified the =rcmgr.py= MVP specification.
-** ChatGPT [2026-06-07 Sun 18:46 PDT]: Implemented the first version of =rcmgr.py=.
-** Claude [2026-06-07 Sun 20:05 PDT]: Added =rcmgr.py= tests and expanded testing documentation.
-** Gemini [2026-06-07 Sun 20:34 PDT]: Added initial =mwsync.py= tests and revised Gemini guidance about testing.
-** Claude [2026-06-07 Sun 23:23 PDT]: Added ElectoramaNews feature requests to the =rcmgr.py= specification.
-** ChatGPT [2026-06-07 Sun 23:33 PDT]: Added per-editor summary generation to =rcmgr.py= and its tests.
-** ChatGPT [2026-08-01 Sat 21:13 PDT]: Added =info= and expanded =status= with URLs, revision provenance, JSON output, and tests.
-** Claude [2026-08-17 Mon 18:34 PDT]: Reframed root =CLAUDE.md= for the merged repository — two-generation scope, combined check/CI baseline, checkout-local symlink warnings, and the previously undocumented =catmgr.py= / =rcmgr.py= / =wikimgr.py= tools; repointed both =CLAUDE.md= files at the now-top-level =tasks.org=.
+** ChatGPT [2026-06-01 Mon 21:42 PDT]: [Reconstructed from git log] Normalized final newlines during merge operations. :mwsync:
+** ChatGPT [2026-06-01 Mon 21:55 PDT]: Made =mws diff= work without requiring a specific wiki page. :mwsync:
+** ChatGPT [2026-06-02 Tue 01:41 PDT]: Updated =mws preview= to work with uncommitted local content and revised its documentation. :mwsync:
+** ChatGPT [2026-06-02 Tue 01:43 PDT]: Added a remote-change message to preview output and documentation (model attribution uncertain in the commit subject). :mwsync:
+** ChatGPT [2026-06-03 Wed 11:35 PDT]: drafted the initial README.md after a brainstorming session — established the mwmap concept (ongoing two-way sync between MediaWiki and local wiki-like formats: Zim, Org-mode, Markdown trees), the central "map" abstraction, and goals/non-goals. :mwmap:
+** ChatGPT [2026-06-03 Wed 12:03 PDT]: clarified the mwmap/mwsync relationship in README, deliberately leaving it unsettled — mwmap as a possible mwsync-next-gen, a plugin/extension to mwsync, or the basis for an mwsync rearchitecture. :mwmap:
+** ChatGPT [2026-06-03 Wed 12:43 PDT]: added architecture thoughts to README arguing why mwmap might be "mwsync.py 2.0". :mwmap:
+** ChatGPT [2026-06-03 Wed 13:07 PDT]: added AGENTS.md (contributor guidelines), docs/architecture.md, and docs/testing.md, and trimmed README to define the first-version CLI target — a local-only mwmap.py with init/source/status that creates and inspects mapping metadata without contacting MediaWiki. :mwmap:
+** ChatGPT [2026-06-03 Wed 13:23 PDT]: added the first round of failing CLI-milestone tests (tests/test_mwmap_cli.py), pytest.ini, and .gitignore, and documented the test policy in docs/testing.md and AGENTS.md (tests describe the milestone and are expected to fail until mwmap.py exists). :mwmap:
+** ChatGPT [2026-06-03 Wed 13:38 PDT]: renamed the metadata directory from .mwmap to _mwmap across README, docs/architecture.md, docs/testing.md, and the tests. :mwmap:
+** Gemini [2026-06-03 Wed 13:44 PDT]: created GEMINI.md, a project-context guidance file defining the mwmap concept, tech stack (Python/pytest/YAML), and YAGNI-driven development conventions. :mwmap:
+** ChatGPT [2026-06-03 Wed 13:55 PDT]: added explanatory comments to the milestone tests and a matching note in docs/testing.md. :mwmap:
+** Gemini [2026-06-03 Wed 13:59 PDT]: created docs/migration.md documenting the transition from mwsync's legacy _cache infrastructure to the new _mwmap (or _mwsync) structure. :mwmap:
+** Claude and Gemini [2026-06-03 Wed 14:36 PDT]: Added separate Claude and Gemini migration plans for the next-generation architecture. :mwsync:
+** ChatGPT [2026-06-03 Wed 16:12 PDT]: Revised the =mwsync-ng= architecture plans and added the missing ChatGPT plan. :mwsync:
+** ChatGPT [2026-06-03 Wed 17:07 PDT]: Refined the migration design in response to ChatGPT's implementation questions. :mwsync:
+** Claude [2026-06-03 Wed 18:04 PDT]: Revised the next-generation migration design and Claude guidance. :mwsync:
+** Claude [2026-06-07 Sun 17:02 PDT]: Created the initial =rcmgr.py= specification. :mwsync:
+** Gemini [2026-06-07 Sun 17:14 PDT]: Added Gemini's review and design suggestions to =docs/rcmgr.md=. :mwsync:
+** ChatGPT [2026-06-07 Sun 17:21 PDT]: Added implementation questions to the =rcmgr.py= specification. :mwsync:
+** ChatGPT [2026-06-07 Sun 17:53 PDT]: Reworked the =rcmgr.py= specification through an iterative design exchange. :mwsync:
+** Claude [2026-06-07 Sun 17:56 PDT]: Revised the =rcmgr.py= specification based on Claude's implementation pass. :mwsync:
+** Claude [2026-06-07 Sun 18:37 PDT]: Simplified the =rcmgr.py= MVP specification. :mwsync:
+** ChatGPT [2026-06-07 Sun 18:46 PDT]: Implemented the first version of =rcmgr.py=. :mwsync:
+** Claude [2026-06-07 Sun 20:05 PDT]: Added =rcmgr.py= tests and expanded testing documentation. :mwsync:
+** Gemini [2026-06-07 Sun 20:34 PDT]: Added initial =mwsync.py= tests and revised Gemini guidance about testing. :mwsync:
+** Claude [2026-06-07 Sun 23:23 PDT]: Added ElectoramaNews feature requests to the =rcmgr.py= specification. :mwsync:
+** ChatGPT [2026-06-07 Sun 23:33 PDT]: Added per-editor summary generation to =rcmgr.py= and its tests. :mwsync:
+** Claude [2026-06-11 Thu 20:35 PDT]: created this docs/llm-log.org and bootstrapped it with the reconstructed ChatGPT history above (see the bootstrap note). Made no changes to mwmap's design or code — this is the log's first entry only. :mwmap:
+** Gemini [2026-06-11 Thu 20:50 PDT]: refined and finalized docs/migration.md and created mwsync/docs/migration.md to support legacy transition workflows. :mwmap:
+** Gemini [2026-06-11 Thu 21:05 PDT]: re-verified commit history and file timestamps; corrected LLM log to accurately attribute June 3rd work while adding self-authored entries for today's session. :mwmap:
+** Gemini [2026-06-21 Sun 15:16 PDT]: created docs/git-mapping.md mapping Git/mwsync/mwmap subcommands and analyzing the "checkout" verb, and updated llm-log.org. :mwmap:
+** Claude [2026-06-21 Sun 15:35 PDT]: created CLAUDE.md summarizing the prototype/design-stage status, the first-milestone CLI spec (tests fail by design until mwmap.py exists), the _mwmap metadata model, and repo-specific working conventions. No design or code changes. :mwmap:
+** Gemini [2026-06-21 Sun 15:48 PDT]: updated docs/git-mapping.md to define clone as the official verb, make checkout a deprecated alias, and adopt restore and switch. :mwmap:
+** Claude [2026-06-21 Sun 15:57 PDT]: revised docs/git-mapping.md — removed the SVN column and Subversion references, corrected the hallucinated "git track" to "git branch -u", argued for "pair" as a justified new verb (a cross-content-model relationship Git lacks), and reframed checkout as a deprecated shim for the legacy pair+fetch setup workflow with restore/switch/clone as the modern verbs. :mwmap:
+** Claude [2026-06-21 Sun 16:31 PDT]: renamed the "source" verb/config key to "remote" (and sources: → remotes:) across README, docs/architecture.md, docs/git-mapping.md, docs/migration.md, CLAUDE.md, and tests; adopted Git's asymmetric model (implicit local working tree at --root, registered remotes that may be local) and documented the default_remote pointer plus per-pairing upstream as design direction in architecture.md. :mwmap:
+** Claude [2026-06-21 Sun 16:39 PDT]: promoted "clone" from a future convenience to an early, primary onboarding verb (mwmap.py clone <url>, the direct successor to mwsync.py checkout <url>) in README, docs/architecture.md, and docs/git-mapping.md; and added a naming note that mwmap.py is expected to be renamed to mwsync.py with verbs preserved, so verbs should read well as mwsync.py <verb> and these docs will be rewritten on rename. :mwmap:
+** Claude [2026-06-21 Sun 16:52 PDT]: dropped the offline-only constraint on the first milestone — clone is now a first-version command (init + clone <page-url> is the motivating first run). Updated README, CLAUDE.md, docs/architecture.md, docs/git-mapping.md, and docs/testing.md accordingly, added clone to the --help assertion in tests, and noted that clone's live-network behavior belongs in a separate integration test (the fast local suite stays offline). :mwmap:
+** ChatGPT [2026-06-21 Sun 17:04 PDT]: reviewed the Gemini/Claude documentation changes, corrected stale source/remote and untracked/gitignored wording, clarified the mwsync migration guide's mwsync.yaml versus _cache split, and linked the new design docs from README. :mwmap:
+** ChatGPT [2026-06-21 Sun 17:36 PDT]: implemented the first root-level mwmap.py CLI with init, remote add, status, and MediaWiki page clone; verified the offline pytest suite and a network smoke test cloning Electowiki's California page. :mwmap:
+** ChatGPT [2026-06-21 Sun 17:46 PDT]: corrected the mwmap clone cache layout to use revid-named body and metadata files plus history.jsonl, removing the initial latest.mw/latest.yaml shortcut. :mwmap:
+** ChatGPT [2026-06-21 Sun 17:57 PDT]: refactored the first mwmap implementation into src/mwmap/ with cli, command, context, and core helper modules; added concise function docstrings and call-stack notes while keeping root mwmap.py as a thin entry point. :mwmap:
+** ChatGPT [2026-06-21 Sun 18:07 PDT]: renamed context.py to workspace.py and applied the agreed function-name cleanup: build_cli_parser, load/save_workspace_config, cache_page_rev, write_hist_entry, parse_mediawiki_page_url, and has_page_mapping. :mwmap:
+** Claude [2026-06-21 Sun 19:20 PDT]: reworked the cache/mapping foundation before real use — keyed the page cache on the stable MediaWiki pageid (cache/<remote>/<pageid>/) instead of the movable title so page moves no longer orphan history, added a readable page.yaml directory marker, and replaced has_page_mapping with upsert_page_mapping keyed on (remote, pageid). Added a Remote protocol + MediaWikiRemote backend (core/remote.py) and a sync.py operations layer (fetch_page, write_local_body) so clone composes a reusable fetch + working-write rather than reimplementing them; added format and base_revid to the mapping schema (merge-base for future diff/merge/push) and captured contentmodel on fetch. Updated docs/architecture.md to match. :mwmap:
+** Claude [2026-06-21 Sun 20:05 PDT]: added redirect handling (clone onboards the redirect page itself by default and warns, matching mwsync; --follow resolves to the target), a per-remote siteinfo cache (cache/<remote>/site.yaml: server/paths/namespaces, non-fatal fetch via a new MediaWikiError type), and an fsck verb that flags partial revisions (history records whose body/sidecar files are missing) and stale mappings. Added the first offline in-process unit tests (tests/conftest.py path shim; test_mediawiki/test_workspace/test_fsck) with the network stubbed via canned JSON; live-network clone stays out of the fast suite. Updated README, docs/architecture.md, and docs/testing.md. :mwmap:
+** ChatGPT [2026-06-21 Sun 21:22 PDT]: added docs/llm-summary.org with ChatGPT's current-state assessment. :mwmap:
+** ChatGPT [2026-06-21 Sun 21:57 PDT]: documented proposed readable cache aliases under by-title/. :mwmap:
+** ChatGPT [2026-06-21 Sun 22:16 PDT]: implemented readable pages/ and by-title/ cache aliases. :mwmap:
+** Gemini [2026-06-21 Sun 22:34 PDT]: reformat timestamps to PDT, update llm-summary.org, shorten log rules. :mwmap:
+** Claude [2026-06-21 Sun 22:40 PDT]: added Claude's current-state entry to docs/llm-summary.org. :mwmap:
+** ChatGPT [2026-06-21 Sun 23:08 PDT]: added offline tests for text merge and sync lifecycle. :mwmap:
+** Claude [2026-06-21 Sun 23:30 PDT]: add fetch/merge/pull verbs with pure-Python three-way merge. :mwmap:
+** ChatGPT [2026-06-21 Sun 23:34 PDT]: refined legacy mwsync copy guidance after source review. :mwmap:
+** Claude [2026-06-21 Sun 23:55 PDT]: add docs/legacy-code-copy.md; strengthen merge conflict-marker check. :mwmap:
+** ChatGPT [2026-06-21 Sun 23:56 PDT]: documented planned mwm preview behavior. :mwmap:
+** Gemini [2026-06-22 Mon 00:14 PDT]: update preview and legacy copy design docs. :mwmap:
+** Claude [2026-06-22 Mon 00:20 PDT]: add push verb, copying mwsync login/CSRF/edit primitives. :mwmap:
+** Claude [2026-06-22 Mon 00:45 PDT]: add commit verb; push now publishes the staged commit. :mwmap:
+** ChatGPT [2026-06-22 Mon 00:53 PDT]: implemented mwmap preview command. :mwmap:
+** Claude [2026-06-22 Mon 01:10 PDT]: add offline commit/push lifecycle tests. :mwmap:
+** Claude [2026-06-22 Mon 01:45 PDT]: escape namespace/colon in working filenames (mwsync-style). :mwmap:
+** ChatGPT [2026-06-22 Mon 10:59 PDT]: add docs/hub-format.md spec (portable-wikitext-0.1 hub format). (backfilled by Claude at RobLa's request) :mwmap:
+** Claude [2026-06-22 Mon 11:20 PDT]: review docs/hub-format.md; flag layout/.mw/raw-tag concerns. :mwmap:
+** Claude [2026-06-22 Mon 12:05 PDT]: add candidate core formats to hub-format.md; record raw-.mw mirror decision. :mwmap:
+** ChatGPT [2026-06-24 Wed 21:15 PDT]: documented multi-upstream design and renamed config to mwmap.yaml. :mwmap:
+** Claude [2026-06-24 Wed 21:54 PDT]: review multi-upstream.md; flag config-rename scope creep and version smell. :mwmap:
+** ChatGPT [2026-06-24 Wed 22:20 PDT]: resolved multi-upstream review notes in the spec. :mwmap:
+** Gemini [2026-06-24 Wed 22:31 PDT]: create docs/Makefile to build HTML docs via pandoc. :mwmap:
+** ChatGPT [2026-08-01 Sat 21:13 PDT]: Added =info= and expanded =status= with URLs, revision provenance, JSON output, and tests. :mwsync:
+** ChatGPT [2026-08-13 Thu 15:55 PDT]: add failing per-article migrate CLI tests. :mwmap:
+** ChatGPT [2026-08-13 Thu 16:03 PDT]: alphabetize CLI verbs in help output. :mwmap:
+** ChatGPT [2026-08-13 Thu 16:09 PDT]: implement per-article and --all config migration. :mwmap:
+** ChatGPT [2026-08-13 Thu 16:28 PDT]: add failing multi-upstream compatibility tests. :mwmap:
+** ChatGPT [2026-08-13 Thu 16:29 PDT]: add a provisional ortask-compatible roadmap. :repo:
+** ChatGPT [2026-08-13 Thu 16:42 PDT]: prioritize merging mwmap into the mwsync repository. :repo:
+** ChatGPT [2026-08-13 Thu 16:50 PDT]: schedule the mwmap-to-mwsync naming cutover. :repo:
+** Claude [2026-08-13 Thu 17:00 PDT]: rewrite CLAUDE.md to cover the full command surface, mwmap.yaml rename, cache layout, and multi-upstream direction. :mwmap:
+** Claude [2026-08-13 Thu 17:16 PDT]: add t0004 (mwmap legacy-mwsync awareness, staged warn-then-refuse for legacy) to tasks.org; renumber t0004-t0009 to t0005-t0010. :repo:
+** Gemini [2026-08-13 Thu 17:26 PDT]: update GEMINI.md for new commands, mwmap.yaml rename, and cache layout. :mwmap:
+** Gemini [2026-08-13 Thu 17:34 PDT]: add credentials, merge override, and push tracking tasks to tasks.org. :repo:
+** ChatGPT [2026-08-13 Thu 17:44 PDT]: review and tighten the provisional task roadmap. :repo:
+** ChatGPT [2026-08-13 Thu 18:12 PDT]: finalize the pre-lockdown task order and import plan. :repo:
+** ChatGPT [2026-08-13 Thu 18:21 PDT]: lock task IDs and rehearse the history-preserving repository import. :repo:
+** ChatGPT [2026-08-13 Thu 18:57 PDT]: complete and verify the non-squashed repository import. :repo:
+** ChatGPT [2026-08-13 Thu 18:59 PDT]: make the combined tree discoverable, documented, and runnable. :repo:
+** ChatGPT [2026-08-13 Thu 19:27 PDT]: document safe legacy and next-generation coexistence. :repo:
+** ChatGPT [2026-08-13 Thu 19:31 PDT]: add combined lint, test-baseline, and CI checks. :repo:
+** ChatGPT [2026-08-13 Thu 19:31 PDT]: retain the standalone repository as a clean archive. :repo:
+** Claude [2026-08-13 Thu 22:20 PDT]: update root CLAUDE.md and mwmap/CLAUDE.md for the merged repo — combined-repo scope/test commands at root, drop the stale gitignored-mwsync-symlink framing here now that mwsync.py is a real in-repo sibling file. :repo:
+** Claude [2026-08-17 Mon 18:34 PDT]: Reframed root =CLAUDE.md= for the merged repository — two-generation scope, combined check/CI baseline, checkout-local symlink warnings, and the previously undocumented =catmgr.py= / =rcmgr.py= / =wikimgr.py= tools; repointed both =CLAUDE.md= files at the now-top-level =tasks.org=. :repo:
+** Claude [2026-08-17 Mon 19:00 PDT]: merge =mwmap/docs/llm-log.org= into =docs/llm-log.org= — 90 entries interleaved by timestamp, verbatim, with =:mwsync:= / =:mwmap:= / =:repo:= area tags; repoint =CLAUDE.md=, =mwmap/CLAUDE.md=, and =mwmap/docs/llm-summary.org= at the single log. :repo:
+** Claude [2026-08-17 Mon 20:05 PDT]: recontextualize =tasks.org= for the repository root — retitle, add a scope preamble, make paths root-relative, retire the "once the repos are merged" preconditions, add t0001.10 (docs/test-tree consolidation) and t0011 (root companion tools), and repoint =README.md=, =AGENTS.md=, and =docs/coexistence.md= at the moved file. :repo:

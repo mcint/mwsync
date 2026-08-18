@@ -2,9 +2,9 @@
 
 * About this summary
 This file is a periodically refreshed, multi-LLM assessment of the current
-state of =mwmap=. It complements =docs/llm-log.org=: the log is append-only
-change history, while this file is a small set of longer current-state
-summaries.
+state of =mwmap=. It complements the repo-root =docs/llm-log.org=: the log is
+append-only change history, while this file is a small set of longer
+current-state summaries.
 
 Each assisting model should maintain one entry under =* LLM summaries= and
 upsert that entry when asked for a fresh assessment. "Upsert" means:

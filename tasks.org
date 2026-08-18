@@ -1,6 +1,24 @@
-#+TITLE: mwmap tasks
+#+TITLE: mwsync tasks
 #+TODO: TODO | DONE
 #+PRIORITIES: A B C
+
+* About This File
+
+This is the roadmap for the whole combined repository: the established
+root-level =mwsync.py= toolchain (with =ledecopy.py=, =catmgr.py=, =rcmgr.py=,
+and =wikimgr.py=), the next-generation implementation under =mwmap/=, and the
+transition from the first to the second.  Development happens on the =mwmap=
+branch until t0001.8 merges it to =main=.
+
+The file lived at =mwmap/tasks.org= until 2026-08-17; references to that path
+elsewhere in the repository mean this file.  Task text was written while
+=mwmap= was a separate repository, so read unqualified paths as relative to the
+repository root: the next-generation entry point is =mwmap/mwmap.py= and its
+design documents are under =mwmap/docs/=.
+
+Related reading: =docs/coexistence.md= for which command owns which state,
+=mwmap/docs/repository-merge.md= for the import record, and =docs/llm-log.org=
+for the running work log.
 
 * Numbering Status
 
@@ -68,10 +86,22 @@ combined history, and verify fresh-clone setup.  Merge the =mwmap= branch into
 =mwsync/main= only after Rob agrees the repository merge is successful.
 
 *** DONE [#B] t0001.9 Decide the standalone mwmap repository's later status
-After the combined branch lands, decide whether this repository becomes an
-archive, read-only mirror, or temporary import source.  Keep links and
-contributor instructions clear until =mwmap.py= eventually replaces
-=mwsync.py=.
+After the combined branch lands, decide whether the standalone =mwmap=
+repository becomes an archive, read-only mirror, or temporary import source.
+Keep links and contributor instructions clear until =mwmap.py= eventually
+replaces =mwsync.py=.
+
+*** TODO [#A] t0001.10 Consolidate the duplicated documentation and test trees
+Why: the import left parallel trees — =docs/= and =mwmap/docs/=, =tests/= and
+=mwmap/tests/=, and per-level =AGENTS.md=, =CLAUDE.md=, and =GEMINI.md= files —
+so a reader must know which generation a file describes before trusting it.
+Done: one documentation set and one test tree, each saying which implementation
+it covers, with no stale cross-references or contradictory conventions.  Merge
+by reconciling, not by deleting the older tool's still-accurate description of
+itself.  Test consolidation must preserve the intentional t0002 failing
+specifications and keep =.github/workflows/checks.yml= able to separate them
+from real regressions.  Underway: the two LLM logs became =docs/llm-log.org= on
+2026-08-17, with =mwmap/docs/llm-summary.org= deliberately left in place.
 
 ** TODO [#A] t0002 Complete the first two-MediaWiki page-mirroring workflow  :multi_upstream:mediawiki:
 Make =California.mw= pushable to both Electowiki and the local Crostini wiki
@@ -188,13 +218,13 @@ old/new files should warn, how users confirm migration, and whether an explicit
 cleanup command is ever warranted.
 
 ** TODO [#A] t0004 Make mwmap legacy-mwsync-aware during coexistence  :legacy:compatibility:
-Once the repositories are merged (t0001), let =mwmap.py= and legacy =mwsync.py=
-manage the same working files side by side deliberately.  Detect and explain
-cross-tool state instead of leaving silent dual-management in place, but do not
-remove coexistence before the replacement reaches parity.
+Now that the repositories are merged (t0001.3), let =mwmap.py= and legacy
+=mwsync.py= manage the same working files side by side deliberately.  Detect
+and explain cross-tool state instead of leaving silent dual-management in
+place, but do not remove coexistence before the replacement reaches parity.
 
 *** TODO [#A] t0004.1 Read legacy =mwsync.yaml=/=_cache/= state instead of hand-copying it
-Why: today's draft process (=docs/migration.md=) has a user manually retype
+Why: today's draft process (=mwmap/docs/migration.md=) has a user manually retype
 each =mwsync.yaml= article entry into =_mwmap/mwmap.yaml=.  Done: =mwmap= can
 detect an existing legacy pairing for a title or local path and derive an
 equivalent mapping from =mwsync.yaml=, revision sidecars, and =refs/base=,
@@ -215,11 +245,12 @@ Done: =mwmap fsck= (or an equivalent check) flags a working file whose legacy
 incorporated, before either tool merges or pushes against a stale assumption.
 
 *** TODO [#B] t0004.4 Give legacy =mwsync.py= a claimed-file check
-Why: this changes legacy's own source, only safe once t0001 brings it into
-this repository as an editable file (never edit through the gitignored symlink
-before that).  Done: legacy =mwsync.py= can recognize that a file it's about to
-touch is also mapped in =_mwmap/mwmap.yaml= and issue a specific coexistence
-warning before changing shared working content.
+Why: this changes legacy's own source.  That precondition is met — t0001.3
+brought =mwsync.py= into this repository as an editable file, so it is no
+longer reached through a gitignored symlink.  Done: legacy =mwsync.py= can
+recognize that a file it's about to touch is also mapped in
+=_mwmap/mwmap.yaml= and issue a specific coexistence warning before changing
+shared working content.
 
 *** TODO [#B] t0004.5 Gate any legacy refusal on parity and cutover
 During coexistence, legacy =mwsync.py= warns but remains usable on a claimed
@@ -364,3 +395,30 @@ temporary compatibility aliases without relying on a source checkout.
 *** TODO [#C] t0010.2 Define versions, releases, and configuration stability
 Publish compatibility expectations, migration policy, changelog practice, and
 security guidance before encouraging broader use.
+
+** TODO [#B] t0011 Settle the root companion tools' place in the combined repository  :companion_tools:mwsync:
+=ledecopy.py=, =catmgr.py=, =rcmgr.py=, and =wikimgr.py= sit beside legacy
+=mwsync.py= at the repository root, =import mwsync= directly, and read
+=mwsync.yaml= and =_cache/=.  t0006 parity and the t0007 cutover describe only
+the page workflow, so nothing yet says what becomes of these four when the
+next-generation implementation takes the =mwsync= name.
+
+*** TODO [#B] t0011.1 Inventory what each companion tool depends on
+Done: record which =mwsync.py= names each tool uses and which cache each owns.
+All four rely on =load_config=, =_atomic_write=, =DEFAULT_CONFIG_PATH=, and
+=USER_AGENT=; the three cache tools add =get_api_base=; =catmgr.py= and
+=ledecopy.py= also use title, namespace, and page-fetch helpers.  The caches
+are =_cache/categories/=, =_cache/_recent_changes/=, and =_cache/_titles/=,
+each living beside per-article =mwsync= state.  This inventory is the list of
+things that break when legacy =mwsync.py= is renamed under t0007.1.
+
+*** TODO [#B] t0011.2 Decide each companion tool's destination
+Done: for each tool, choose to port it onto the =mwmap= workspace model, keep
+it on the legacy implementation under the legacy name, or retire it.  Decide
+before t0007.2 changes what =mwsync.py= means.  =ledecopy.py= needs the earliest
+answer because it writes drafts that the sync tool then owns.
+
+*** TODO [#C] t0011.3 Cover the surviving companion tools with tests
+Only =rcmgr.py= has a suite (=tests/test_rcmgr.py=).  Add offline coverage for
+whichever tools survive t0011.2 before their configuration or cache model
+moves.
