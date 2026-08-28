@@ -122,9 +122,12 @@ is newer than `m20260813_single_to_multi_upstream`, so if the importer
 wrote pre-`upstreams:` entries, the upgrade would already have run past
 them.
 
-As a guard, the runner re-runs every `detect()` after a completed pass.
-Anything still firing is a bug in one of the migrations; report it and
-exit non-zero rather than looping.
+As a guard, the runner re-runs `detect()` after a completed pass, scoped
+to the same selection the pass used. A finding still reported for a
+selected path is a bug in one of the migrations; report it and exit
+non-zero rather than looping. Findings for paths the selection excluded,
+and import findings when the run did not opt into them, are expected and
+are not re-checked.
 
 ## Detector semantics, not sequence semantics
 
@@ -275,10 +278,19 @@ Until `m20260827_import_legacy_mwsync` lands, mapping an existing
 
 ## Exit status
 
-- `0` — every applicable migration was applied, or nothing applied.
-- `1` — at least one finding could not be applied: a risky finding the
-  user declined, a failed write, a prerequisite not met, or a detector
-  still firing after a completed pass.
+- `0` — every finding in the selected scope was applied, or the selection
+  had nothing to apply. Findings outside the selection do not affect the
+  status.
+- `1` — nothing in scope could be applied, or something in scope failed: a
+  risky finding the user declined, a failed write, a prerequisite not met,
+  a finding still reported for a selected path after a completed pass, or
+  bare `migrate` refusing to choose among multiple candidates. That
+  refusal names the candidates and points at `migrate PATH` or `--all`,
+  and writes nothing.
+
+`mwmap` has a single error status; `core.misc.die` exits `1`. Do not
+introduce a second failure code for migrate without changing that
+convention deliberately.
 
 ## Relationship to legacy `mwsync.py migrate`
 
