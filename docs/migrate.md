@@ -118,3 +118,28 @@ should fail gracefully and point at `mwsync.py migrate`. `migrate` is the
 partitioned compatibility command that may inspect old shapes, use conservative
 detection rules, and rewrite the working directory into the current layout.
 Main-namespace derivation from `title` is not legacy behavior.
+
+## Relationship to `mwmap migrate`
+
+`mwmap` has its own `migrate` with the same definition — run the
+eventually disposable code needed to bring the target directory
+forward — but operating on `_mwmap/` state. The two commands do not
+overlap: `mwsync.py migrate` reads and writes `mwsync.yaml` and
+`_cache/` only; `mwmap migrate` writes `_mwmap/` only. Neither is a
+substitute for the other, and running one does not populate the other's
+configuration. See
+[`../mwmap/docs/migration.md`](../mwmap/docs/migration.md).
+
+That document specifies a planned migration that reads legacy `mwsync`
+state to create equivalent `mwmap` mappings (root `tasks.org` task
+`t0004.1`). It depends on this command: the importer expects legacy
+state already at current `mwsync` shape, and reports and stops when it
+finds a directory this command has not been run on, rather than
+reimplementing the migrations specified here.
+
+`mwsync.py migrate` is therefore **not** retired by the naming cutover
+in `tasks.org` task `t0007`. It outlives the point at which the
+`mwsync` command name moves to the next-generation implementation,
+because published working directories of unknown age still need it.
+Retiring it requires a separate decision about how long legacy working
+directories are supported at all.
