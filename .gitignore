@@ -5,3 +5,6 @@ __pycache__/
 
 # Optional local symlink to .git/info/exclude.
 /.gitignore-local
+
+# Output of docs/Makefile (pandoc HTML render).
+/docs/html/

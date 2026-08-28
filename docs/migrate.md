@@ -128,7 +128,7 @@ overlap: `mwsync.py migrate` reads and writes `mwsync.yaml` and
 `_cache/` only; `mwmap migrate` writes `_mwmap/` only. Neither is a
 substitute for the other, and running one does not populate the other's
 configuration. See
-[`../mwmap/docs/migration.md`](../mwmap/docs/migration.md).
+[`migration.md`](migration.md).
 
 That document specifies a planned migration that reads legacy `mwsync`
 state to create equivalent `mwmap` mappings (root `tasks.org` task

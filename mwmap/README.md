@@ -86,7 +86,7 @@ For ongoing sync of already-paired pages, mwmap mirrors Git:
 * `preview [PATH]` renders a pending commit (preferred) or working file through the remote MediaWiki parser, writes `preview.html`, and can reconcile a compatible manual browser save back into local state.
 * `push [PATH]` publishes the staged commits to MediaWiki — you push what you committed, not the working tree. The edit is guarded by the staged `base_revid`, so an upstream change since that base is rejected as an edit conflict (resolve with `pull`, re-`commit`, then retry; the pending commit is kept). On success the new revision is re-cached, `base_revid` advances, and the pending commit is cleared. `--dry-run` previews. Credentials come from the `MWMAP_MW_USER` and `MWMAP_MW_PASSWORD` environment variables (a MediaWiki bot password), never from config.
 
-Each takes an optional local path to limit the operation to one paired page. The merge is pure-Python (no `git` binary dependency); the push login/CSRF/edit code is adapted from legacy `mwsync.py` (see [docs/legacy-code-copy.md](docs/legacy-code-copy.md)).
+Each takes an optional local path to limit the operation to one paired page. The merge is pure-Python (no `git` binary dependency); the push login/CSRF/edit code is adapted from legacy `mwsync.py` (see [../docs/legacy-code-copy.md](../docs/legacy-code-copy.md)).
 
 Required behavior:
 
@@ -112,9 +112,9 @@ network behavior in a separate integration test (see [Testing](docs/testing.md))
 
 ## Documentation
 
-* [Architecture](docs/architecture.md)
-* [Git subcommand mapping](docs/git-mapping.md)
-* [Migration from mwsync](docs/migration.md)
-* [Multi-upstream design](docs/multi-upstream.md)
+* [Architecture](../docs/architecture.md)
+* [Git subcommand mapping](../docs/git-mapping.md)
+* [Migration from mwsync](../docs/migration.md)
+* [Multi-upstream design](../docs/multi-upstream.md)
 * [Preview design](docs/preview.md)
 * [Testing](docs/testing.md)

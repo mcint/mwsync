@@ -7,11 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This repository holds two generations of the same tool, both usable today:
 
 - **Legacy, established:** `mwsync.py` plus its sister scripts (`ledecopy.py`, `catmgr.py`, `rcmgr.py`, `wikimgr.py`) at the repo root, documented in `docs/` and tested by `tests/`.
-- **Next generation:** `mwmap/`, imported as a subtree on the `mwmap` branch (not yet merged to `main`; `mwmap/docs/repository-merge.md` is the import record). It carries its own `mwmap/CLAUDE.md`, `mwmap/AGENTS.md`, `mwmap/docs/`, and `mwmap/tests/` — read `mwmap/CLAUDE.md` before working under `mwmap/`.
+- **Next generation:** `mwmap/`, imported as a subtree on the `mwmap` branch (not yet merged to `main`; `docs/repository-merge.md` is the import record). It carries its own `mwmap/CLAUDE.md`, `mwmap/AGENTS.md`, and `mwmap/tests/` — read `mwmap/CLAUDE.md` before working under `mwmap/`. Its design documents now live in the root `docs/`.
 
 `mwmap` was always meant as "mwsync next generation", and this branch is now the development authority for both sides — no new implementation commits belong in the standalone pre-merge checkout. `tasks.org` at the repo root is the shared locked roadmap (task IDs locked 2026-08-13; it moved up out of `mwmap/` on 2026-08-17, so older references to `mwmap/tasks.org` mean this file). The naming cutover, where the next-generation tool takes over the `mwsync` name, is task `t0007`; until then legacy commands and state formats stay supported.
 
-The merge is deliberately partial. `docs/` and `mwmap/docs/`, `tests/` and `mwmap/tests/`, and the per-level `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` files are still parallel trees; consolidating them is planned work, not done. Don't cross-wire them ad hoc — put root-side material at the root and `mwmap`-side material under `mwmap/`.
+The merge is still in progress. `docs/` absorbed the `mwmap` design documents on 2026-08-27 (`tasks.org` task `t0012`), leaving `mwmap/docs/` holding only `preview.md` and `testing.md` until `t0012.3` and `t0012.4` resolve their name collisions with the root copies. `tests/` and `mwmap/tests/` and the per-level `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` files are still parallel trees; consolidating those is `t0001.10`, not done. Don't cross-wire them ad hoc.
 
 Both tools can edit the same `.mw` working files but keep independent sync state (`mwsync.yaml` + `_cache/` versus `_mwmap/mwmap.yaml` + `_mwmap/cache/`). Neither may silently rewrite the other's config or cache. Read `docs/coexistence.md` before switching tools on a shared file.
 
@@ -70,7 +70,7 @@ Things that aren't obvious from one file alone:
 - **Atomic writes.** All cache + config writes go through `_atomic_write()` / temp-file + `os.replace()`. Preserve this when adding new write paths.
 - **Legacy boundary.** If `_cache/server--<Article_Key>.mw` exists without the new layout, code stops with a migration message (`_check_legacy_cache`). Do not add code that reads the legacy snapshot as normal state.
 
-Note that `mwmap/` reimplements this model rather than sharing it: stable MediaWiki pageids instead of title-derived article keys, `_mwmap/mwmap.yaml` mappings instead of `refs/` files. Some MediaWiki-facing logic was copied across deliberately — `mwmap/docs/legacy-code-copy.md` records what and why.
+Note that `mwmap/` reimplements this model rather than sharing it: stable MediaWiki pageids instead of title-derived article keys, `_mwmap/mwmap.yaml` mappings instead of `refs/` files. Some MediaWiki-facing logic was copied across deliberately — `docs/legacy-code-copy.md` records what and why.
 
 ## ledecopy.py
 
@@ -108,4 +108,4 @@ These are read-only against the wiki — none of them edit pages. `tests/test_rc
 
 For root-side changes, at minimum run `python3 -m py_compile mwsync.py ledecopy.py`, the affected test file, and exercise the affected subcommand, ideally with `--dry-run` where supported and in a temp directory rather than a live working copy.
 
-Session activity is logged in `docs/llm-log.org` — one dated line per substantive change, appended under `* LLM log`, ending with an area tag (`:mwsync:`, `:mwmap:`, or `:repo:`). It covers both trees: the separate `mwmap/docs/llm-log.org` was merged into it on 2026-08-17. `mwmap/docs/llm-summary.org` is a different thing — a periodic current-state assessment — and stays where it is.
+Session activity is logged in `docs/llm-log.org` — one dated line per substantive change, appended under `* LLM log`, ending with an area tag (`:mwsync:`, `:mwmap:`, or `:repo:`). It covers both trees: the separate `mwmap/docs/llm-log.org` was merged into it on 2026-08-17. `docs/llm-summary.org` is a different thing — a periodic current-state assessment of the next-generation implementation — and moved up out of `mwmap/docs/` on 2026-08-27.

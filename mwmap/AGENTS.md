@@ -4,7 +4,8 @@
 
 This subtree contains the prototype next-generation implementation imported
 into the combined `mwsync` repository. `src/mwmap/` contains the CLI,
-`mwmap.py` is its source-checkout entry point, `docs/` contains design notes,
+`mwmap.py` is its source-checkout entry point, the repo-root `../docs/` contains
+its design notes,
 and `tests/` contains pytest specifications. The parent repository's
 `AGENTS.md` also applies.
 

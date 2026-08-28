@@ -13,11 +13,11 @@ branch until t0001.8 merges it to =main=.
 The file lived at =mwmap/tasks.org= until 2026-08-17; references to that path
 elsewhere in the repository mean this file.  Task text was written while
 =mwmap= was a separate repository, so read unqualified paths as relative to the
-repository root: the next-generation entry point is =mwmap/mwmap.py= and its
-design documents are under =mwmap/docs/=.
+repository root: the next-generation entry point is =mwmap/mwmap.py=, and its
+design documents moved to =docs/= on 2026-08-27 under t0012.
 
 Related reading: =docs/coexistence.md= for which command owns which state,
-=mwmap/docs/repository-merge.md= for the import record, and =docs/llm-log.org=
+=docs/repository-merge.md= for the import record, and =docs/llm-log.org=
 for the running work log.
 
 * Numbering Status
@@ -103,7 +103,7 @@ specifications and keep =.github/workflows/checks.yml= able to separate them
 from real regressions.  The documentation half is planned in detail as t0012;
 this task retains the =tests/= trees and the per-level agent files, and tracks
 overall completion.  Underway: the two LLM logs became =docs/llm-log.org= on
-2026-08-17, with =mwmap/docs/llm-summary.org= deliberately left in place.
+2026-08-17, and =docs/= absorbed the mwmap design documents on 2026-08-27.
 
 ** TODO [#A] t0002 Complete the first two-MediaWiki page-mirroring workflow  :multi_upstream:mediawiki:
 Make =California.mw= pushable to both Electowiki and the local Crostini wiki
@@ -226,7 +226,7 @@ and explain cross-tool state instead of leaving silent dual-management in
 place, but do not remove coexistence before the replacement reaches parity.
 
 *** TODO [#A] t0004.1 Read legacy =mwsync.yaml=/=_cache/= state instead of hand-copying it
-Why: today's draft process (=mwmap/docs/migration.md=) has a user manually retype
+Why: today's draft process (=docs/migration.md=) has a user manually retype
 each =mwsync.yaml= article entry into =_mwmap/mwmap.yaml=.  Done: =mwmap= can
 import an explicitly selected legacy pairing by local path, or all pairings only
 with =--all=, and derive equivalent mappings from =mwsync.yaml=, revision
@@ -456,7 +456,7 @@ superseded =mwmap/docs/migration.md= draft, 22 diff lines apart.  Done: those
 five documents live under =docs/attic/=, out of the live set but not deleted,
 and nothing in the live set links into them without saying they are historical.
 
-*** TODO [#A] t0012.2 Move the non-colliding mwmap documents to =docs/=
+*** DONE [#A] t0012.2 Move the non-colliding mwmap documents to =docs/=
 Done: =architecture.md=, =migration.md=, =multi-upstream.md=, =hub-format.md=,
 =git-mapping.md=, =legacy-code-copy.md=, =repository-merge.md=, and the pandoc
 =Makefile= move to =docs/= under their existing names.  Update the four source

@@ -7,7 +7,7 @@ existing workspaces forward, and is expected to be deleted once no
 workspace still needs it.
 
 That definition is deliberately the same one legacy `mwsync.py migrate`
-already uses (see [`../../docs/migrate.md`](../../docs/migrate.md)). The
+already uses (see [`migrate.md`](migrate.md)). The
 two commands do different work on different state, but they answer the
 same question: *what does this directory need in order to be current?*
 
@@ -22,7 +22,7 @@ same question: *what does this directory need in order to be current?*
 
 `mwmap migrate` **writes only `_mwmap/`**. It may *read* legacy
 `mwsync.yaml` and `_cache/` state, but never modifies or removes it; see
-[`../../docs/coexistence.md`](../../docs/coexistence.md).
+[`coexistence.md`](coexistence.md).
 
 ## Command surface
 

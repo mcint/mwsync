@@ -12,7 +12,7 @@ two-way sync as the long-term goal.
 
 This directory is the `mwmap/` subtree of the combined `mwsync` repository,
 imported non-destructively onto the `mwmap` branch (not yet merged to `main`;
-see `docs/repository-merge.md` for the import record). It is the intended
+see `../docs/repository-merge.md` for the import record). It is the intended
 next-generation replacement for the repo-root legacy `mwsync.py` — read the
 repo-root `CLAUDE.md` for that implementation, and the repo-root
 `docs/coexistence.md` for the rules when both tools manage the same working
@@ -46,7 +46,7 @@ is configured one level up and does cover this subtree: run
 
 ## Command surface
 
-Verbs mirror Git where the concept matches (see `docs/git-mapping.md` for the
+Verbs mirror Git where the concept matches (see `../docs/git-mapping.md` for the
 full comparison table and rationale). Every command takes a global `--root PATH`
 (default: current directory).
 
@@ -74,7 +74,7 @@ full comparison table and rationale). Every command takes a global `--root PATH`
   revision is re-cached, `base_revid` advances, the pending commit clears.
   Credentials come only from `MWMAP_MW_USER` / `MWMAP_MW_PASSWORD` env vars (a
   MediaWiki bot password), never from config. Push/login/CSRF code is adapted
-  from legacy `mwsync.py` (see `docs/legacy-code-copy.md`).
+  from legacy `mwsync.py` (see `../docs/legacy-code-copy.md`).
 - `status` — reports configured remotes and the mapping count.
 - `fsck` — checks cache/mapping integrity (partial writes from a crash mid-fetch,
   drift between cache and durable config).
@@ -111,8 +111,8 @@ init/remote/status path, and README.md for the full worked command list.
     by-title/<NNns_Name>/<title-key> -> ../../pages/<pageid>   # readable index
   ```
   `fsck` checks for partial per-page writes (a crash mid-fetch) rather than
-  relying on locking. Full rationale and examples: `docs/architecture.md`.
-- **Multi-upstream direction** (`docs/multi-upstream.md`): one local file will
+  relying on locking. Full rationale and examples: `../docs/architecture.md`.
+- **Multi-upstream direction** (`../docs/multi-upstream.md`): one local file will
   track more than one remote page (e.g. an Electowiki article and a Crostini
   mirror), moving `base_revid` from the mapping level down to per-upstream
   `upstreams:` entries keyed by remote name. There is deliberately **no
@@ -136,9 +136,9 @@ init/remote/status path, and README.md for the full worked command list.
   `core/textmerge.py` has the three-way merge; `core/misc.py` has small shared
   helpers (`atomic_write_text`, `die`).
 - Subcommands are **verb-style**, deliberately aligned with Git semantics.
-  `docs/git-mapping.md` maps Git ↔ legacy `mwsync.py` ↔ `mwmap` verbs and
+  `../docs/git-mapping.md` maps Git ↔ legacy `mwsync.py` ↔ `mwmap` verbs and
   explains why `pair` is a new verb and why `checkout` is split into
-  `clone`/`restore`/`switch` from the start. `docs/architecture.md` is the
+  `clone`/`restore`/`switch` from the start. `../docs/architecture.md` is the
   source of truth for direction over this file.
 - Verbs may eventually need to become `mwsync` verbs (e.g. `mwmap init` →
   `mwsync mapinit`). Choose names with that migration path in mind — `mwmap`
@@ -172,7 +172,7 @@ init/remote/status path, and README.md for the full worked command list.
   CLI subprocess.
 - **Legacy `mwsync.py` now lives at the combined repo root** (`../mwsync.py`
   from here, a ~3,600-line monolith) — a real tracked file in this same repo,
-  not a gitignored symlink to a separate checkout. `docs/legacy-code-copy.md`
+  not a gitignored symlink to a separate checkout. `../docs/legacy-code-copy.md`
   still says what's safe to port verbatim (MediaWiki-facing logic, merge
   algorithms) versus what must be re-homed (anything touching page identity,
   config shape, or storage — mwmap uses stable pageids and `mwmap.yaml`, not
@@ -199,5 +199,5 @@ one-line entry** in its Org format, ending with the area tag:
 Use `:mwmap:` for work in this subtree, `:repo:` when the change also touches
 the root-level legacy tools. One entry per substantive edit (skip trivial
 churn). Log only your *own* work — do not write entries on another model's
-behalf. `docs/llm-summary.org` (the periodic current-state assessment) stays
+behalf. `../docs/llm-summary.org` (the periodic current-state assessment) stays
 here and was not merged.

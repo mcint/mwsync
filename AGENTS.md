@@ -5,7 +5,8 @@ This repository combines the established `mwsync` CLI with its next-generation
 replacement, currently developed under `mwmap/` on the `mwmap` branch.
 
 - `mwsync.py`: main sync CLI for local `.mw` working files and MediaWiki pages.
-- `mwmap/`: imported next-generation CLI, tests, and design docs.
+- `mwmap/`: imported next-generation CLI and tests. Its design documents
+  live in the root `docs/`.
 - `tasks.org`: the locked roadmap for the combined repository (was `mwmap/tasks.org`).
 - `ledecopy.py`: creates an mwsync-compatible Electowiki draft from an enwiki lede.
 - `catmgr.py`: fetches and inspects the target wiki category cache.
