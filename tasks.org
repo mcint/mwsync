@@ -100,7 +100,9 @@ it covers, with no stale cross-references or contradictory conventions.  Merge
 by reconciling, not by deleting the older tool's still-accurate description of
 itself.  Test consolidation must preserve the intentional t0002 failing
 specifications and keep =.github/workflows/checks.yml= able to separate them
-from real regressions.  Underway: the two LLM logs became =docs/llm-log.org= on
+from real regressions.  The documentation half is planned in detail as t0012;
+this task retains the =tests/= trees and the per-level agent files, and tracks
+overall completion.  Underway: the two LLM logs became =docs/llm-log.org= on
 2026-08-17, with =mwmap/docs/llm-summary.org= deliberately left in place.
 
 ** TODO [#A] t0002 Complete the first two-MediaWiki page-mirroring workflow  :multi_upstream:mediawiki:
@@ -422,3 +424,66 @@ answer because it writes drafts that the sync tool then owns.
 Only =rcmgr.py= has a suite (=tests/test_rcmgr.py=).  Add offline coverage for
 whichever tools survive t0011.2 before their configuration or cache model
 moves.
+
+** TODO [#A] t0012 Merge =docs/= and =mwmap/docs/= into one documentation set  :docs:repository:
+The import left 22 documents at =docs/= and 11 under =mwmap/docs/=, so the path
+=docs/X.md= means a different file depending on which agent file, source
+comment, or design document a reader found it in.  Resolve that ambiguity by
+dissolving =mwmap/docs/= into =docs/=.
+
+The merge is mostly a union: only =preview.md= and =testing.md= collide by
+name, and only three links cross the two trees.  Disambiguate by prefixing the
+outgoing implementation's documents with =legacy-=, not by tagging files with a
+tool name.  A tool-name suffix or subdirectory inverts its meaning at the t0007
+cutover, when the next-generation implementation takes the =mwsync= name;
+=legacy-= stays true afterward and is renamed only once.
+
+Premise to confirm before starting: =mwmap/docs/= dissolves completely rather
+than retaining implementation-internal documents.  Keeping one or two files
+there preserves the ambiguity this task exists to remove, and the decision also
+governs whether =mwmap/AGENTS.md= and =mwmap/CLAUDE.md= survive under t0001.10.
+
+*** TODO [#A] t0012.1 Move the superseded design notes to =docs/attic/=
+Why: =docs/mwsync-ng.md=, =mwsync-ng-CHATGPT.md=, =mwsync-ng-CLAUDE.md=, and
+=roadmap.md= are June 2026 design explorations overtaken by the actual import,
+and =mwsync-ng-CLAUDE.md= still describes =mwmap= as a sibling repository
+reached through a symlink.  =mwsync-ng-GEMINI.md= is a second copy of the
+superseded =mwmap/docs/migration.md= draft, 22 diff lines apart.  Done: those
+five documents live under =docs/attic/=, out of the live set but not deleted,
+and nothing in the live set links into them without saying they are historical.
+
+*** TODO [#A] t0012.2 Move the non-colliding mwmap documents to =docs/=
+Done: =architecture.md=, =migration.md=, =multi-upstream.md=, =hub-format.md=,
+=git-mapping.md=, =legacy-code-copy.md=, =repository-merge.md=, and the pandoc
+=Makefile= move to =docs/= under their existing names.  Update the four source
+comments under =mwmap/src/= that cite =docs/legacy-code-copy.md= relative to
+=mwmap/=; they become wrong the moment the file moves.  Decide
+=mwmap/docs/llm-summary.org= here: moving it contradicts the sentence in root
+=CLAUDE.md= saying it stays where it is, and leaving it strands a one-file
+directory.
+
+*** TODO [#A] t0012.3 Rename the legacy implementation's documents
+Done: =architecture-mwsync.md=, =fsck.md=, =migrate.md=, and =preview.md=
+become =legacy-architecture.md=, =legacy-fsck.md=, =legacy-migrate.md=, and
+=legacy-preview.md=, which also resolves the =preview.md= collision; =legacy.md=
+becomes =legacy-cache-format.md= so it is no longer confusable with
+=legacy-code-copy.md=.  Fix the eleven intra-tree relative links.  Companion
+tool specifications (=catmgr.md=, =rcmgr.md=, =ledecopy.md=, =list-cache.md=,
+=bulk-category.md=) keep their names; their fate is t0011, not this task.
+
+*** TODO [#A] t0012.4 Merge the two testing documents
+Why: =mwmap/docs/testing.md= looks disposable beside the larger root
+=docs/testing.md= and is not.  It alone carries the policy against writing
+tests concurrently with implementation, the behavior-named test convention, the
+sub-500-character test comment rule, and the requirement that =clone= stay out
+of the offline suite in favor of canned =urlopen= responses.  Done: that unique
+material is folded into =docs/testing.md= before the file is removed, and
+=tests/test_rcmgr.py=, which cites the document, still points at it.  Consider
+whether the agent-facing working policy belongs in =AGENTS.md= instead.
+
+*** TODO [#A] t0012.5 Repoint every reference at the single documentation set
+Done: the twenty-seven documentation references in =CLAUDE.md=, =AGENTS.md=,
+=mwmap/CLAUDE.md=, =mwmap/AGENTS.md=, =README.md=, and this file name real
+paths, =grep -rn "mwmap/docs/"= returns nothing outside =docs/attic/= and the
+historical log, every relative link resolves, =make -C docs= builds, and the
+combined test baseline is unchanged.
