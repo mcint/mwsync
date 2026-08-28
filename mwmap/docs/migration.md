@@ -27,32 +27,44 @@ same question: *what does this directory need in order to be current?*
 ## Command surface
 
 ```bash
-mwmap migrate                 # apply every applicable migration to the workspace
-mwmap migrate --dry-run       # report what would change; write nothing
-mwmap migrate --yes           # apply risky migrations without prompting
-mwmap migrate PATH            # limit to findings affecting one local path
+mwmap migrate PATH            # migrate one local path
+mwmap migrate                 # migrate the sole candidate; refuse multiple candidates
+mwmap migrate --all           # explicitly migrate every candidate
+mwmap migrate PATH --dry-run  # report what would change; write nothing
+mwmap migrate --all --yes     # apply all risky findings without prompting
 ```
 
-The no-argument form is the normal form: it upgrades the whole target
-directory (usually the current working directory, or `--root`). This
-replaces the earlier behavior, where `migrate` refused to run without a
-path once more than one mapping qualified.
+Migration is article-at-a-time by default. The no-argument form is a
+convenience only when exactly one existing `mwmap` local path needs a
+required migration; it refuses to choose among multiple paths. Bulk work
+always requires `--all`.
+
+Importing an article that exists only in legacy `mwsync` state is optional
+onboarding, not a required repair. Such an import is considered only when
+the user names `PATH` or passes `--all`; bare `migrate` never imports every
+legacy article implicitly.
 
 `migrate` is idempotent. Running it twice is a no-op on the second run,
 and running it against a workspace still in active legacy use is safe.
 
 ## Relationship to `fsck`
 
-`fsck` detects; `migrate` fixes. They share the same detectors rather
-than implementing the checks twice:
+`fsck` detects required repairs; `migrate` fixes them. Required migrations
+share detectors with `fsck` rather than implementing the checks twice:
 
-- `mwmap fsck` runs every migration's `detect()` and reports findings as
-  warnings, alongside its own cache-integrity checks.
-- `mwmap migrate` runs every `detect()`, then `apply()` for each finding.
+- `mwmap fsck` runs each required migration's `detect()` and reports its
+  findings as warnings, alongside its own cache-integrity checks.
+- `mwmap migrate` runs required detectors for the selected path or paths,
+  then `apply()` for each finding.
+- Import detectors are opt-in. `fsck` does not report an unmapped legacy
+  `mwsync.yaml` article as a defect, and `migrate` runs import detectors
+  only for an explicit `PATH` or `--all` selection.
 
 A migration therefore only ever describes its condition once. `fsck`
-never repairs, and no other subcommand may quietly fix a legacy shape;
-they fail and name `mwmap migrate` as the remedy.
+never repairs, and no other subcommand may quietly fix a required legacy
+shape; they fail and name `mwmap migrate` as the remedy. Optional import
+detectors may instead be reused by informational commands without turning
+intentional coexistence into a failed integrity check.
 
 ## The migrations package
 
@@ -74,6 +86,7 @@ this?") readable from the filename.
 ```python
 ID      = "20260827_import_legacy_mwsync"
 SUMMARY = "Create mwmap mappings from legacy mwsync.yaml and _cache/"
+KIND    = "import"           # "required" | "import"
 RISK    = "risky"            # "safe" | "risky"
 SUNSET  = "2027-06-01"       # advisory; see Retirement
 
@@ -90,6 +103,11 @@ flags. A `Finding` carries the migration `ID`, a human-readable
 description printed under `--dry-run` and in prompts, and whatever
 payload `apply()` needs. Findings name a `local_path` where one applies,
 so `migrate PATH` can filter them.
+
+`KIND` distinguishes a required repair to existing `mwmap` state from an
+optional import of state owned by another tool. Discovery and ordering are
+shared, but only `required` findings contribute migration warnings to
+`fsck`.
 
 Splitting `detect()` from `apply()` is what makes `--dry-run` free and
 what lets `fsck` reuse the same code.
@@ -216,13 +234,31 @@ the migration is `risky`.
 - Records `base_revid` from legacy `refs/base`, not `refs/upstream`, so
   the imported mapping describes what is actually incorporated into the
   working file.
+- Refuses an article with pending `commit.json` / `commit.mw` state or a
+  `merge.json` operation. Finish or abandon that legacy operation before
+  importing so the new mapping cannot silently omit staged or conflicted
+  state.
+- Requires a readable `refs/base` that points into `history.jsonl`, with
+  its corresponding revision body present. It also requires the local
+  working file and an otherwise clean article-scoped `mwsync.py fsck`
+  result. A failed prerequisite leaves `_mwmap/` unchanged for that
+  article.
+- Does not reconcile an article that already has an `mwmap` mapping.
+  Detecting and resolving cross-tool base drift is separate work under
+  `tasks.org` `t0004.2` and `t0004.3`.
 
 **Prerequisite.** The importer expects legacy state already at current
-`mwsync` shape. When it detects a workspace that legacy `mwsync.py
-migrate` has not been run on — colon-bearing article keys, missing
-namespace metadata, or a `_cache/server--<key>.mw` snapshot — it reports
-that and stops, naming `mwsync.py migrate` as the fix, rather than
-reimplementing legacy's own back-catalog of migrations.
+`mwsync` shape. For a colon-bearing article key, missing namespace
+metadata, or an obsolete namespace-aware local path, it stops and names
+`mwsync.py migrate ARTICLE` as the fix. The user then runs `mwsync.py fsck
+ARTICLE` before retrying the import.
+
+The flat `_cache/server--<key>.mw` snapshot is different: legacy
+`mwsync.py migrate` does **not** convert it. The importer stops and explains
+that the user must preserve the snapshot separately if wanted, remove it,
+run `mwsync.py fetch ARTICLE` to populate the current per-article cache,
+and verify that state with `mwsync.py fsck ARTICLE`. The importer never
+guesses a base revision from the flat snapshot or the working file.
 
 ## Interim manual procedure
 

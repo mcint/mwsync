@@ -228,12 +228,16 @@ place, but do not remove coexistence before the replacement reaches parity.
 *** TODO [#A] t0004.1 Read legacy =mwsync.yaml=/=_cache/= state instead of hand-copying it
 Why: today's draft process (=mwmap/docs/migration.md=) has a user manually retype
 each =mwsync.yaml= article entry into =_mwmap/mwmap.yaml=.  Done: =mwmap= can
-detect an existing legacy pairing for a title or local path and derive an
-equivalent mapping from =mwsync.yaml=, revision sidecars, and =refs/base=,
-without requiring the user to re-enter state that =mwsync= already recorded.
-Legacy state does not contain MediaWiki =pageid=, so resolve it from the
-recorded base revid through the API (falling back carefully to title) rather
-than pretending it can be copied locally.
+import an explicitly selected legacy pairing by local path, or all pairings only
+with =--all=, and derive equivalent mappings from =mwsync.yaml=, revision
+sidecars, and =refs/base= without requiring re-entry.  Unimported legacy
+articles are valid coexistence state, not =fsck= migration failures.  Refuse an
+article with legacy =fsck= problems, missing or unusable =refs/base= state, a
+pending commit, or a pending merge.  Legacy state does not contain MediaWiki
+=pageid=, so resolve it from the recorded base revid through the API (falling
+back carefully to title) rather than pretending it can be copied locally.
+Flat =_cache/server--<key>.mw= snapshots require removal and a current legacy
+fetch; =mwsync.py migrate= does not convert them.
 
 *** TODO [#A] t0004.2 Define how two independent base-revision trackers coexist
 Why: =mwsync= records its base in =refs/base=/=refs/upstream= files; =mwmap=

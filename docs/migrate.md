@@ -132,10 +132,12 @@ configuration. See
 
 That document specifies a planned migration that reads legacy `mwsync`
 state to create equivalent `mwmap` mappings (root `tasks.org` task
-`t0004.1`). It depends on this command: the importer expects legacy
-state already at current `mwsync` shape, and reports and stops when it
-finds a directory this command has not been run on, rather than
-reimplementing the migrations specified here.
+`t0004.1`). The importer expects legacy state already at current `mwsync`
+shape. It points namespace metadata, article-key, and working-path findings
+at this command rather than reimplementing those migrations. It separately
+refuses flat `_cache/server--<key>.mw` snapshots, because this command does
+not convert them; those must be preserved separately if wanted, removed,
+and repopulated by fetching before import.
 
 `mwsync.py migrate` is therefore **not** retired by the naming cutover
 in `tasks.org` task `t0007`. It outlives the point at which the
