@@ -10,7 +10,9 @@ replacement, currently developed under `mwmap/` on the `mwmap` branch.
 - `ledecopy.py`: creates an mwsync-compatible Electowiki draft from an enwiki lede.
 - `catmgr.py`: fetches and inspects the target wiki category cache.
 - `docs/`: design notes and specs, including `architecture-mwsync.md`,
-  `roadmap.md`, `legacy.md`, `ledecopy.md`, and `catmgr.md`.
+  `legacy.md`, `ledecopy.md`, and `catmgr.md`.
+- `docs/attic/`: superseded design documents kept as a record, not as
+  guidance. See `docs/attic/README.md`.
 - `cruft/`: old exploratory documents that are not current mainline guidance.
 
 Runtime state is created in the working directory where the tools are run:

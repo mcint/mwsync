@@ -447,7 +447,7 @@ than retaining implementation-internal documents.  Keeping one or two files
 there preserves the ambiguity this task exists to remove, and the decision also
 governs whether =mwmap/AGENTS.md= and =mwmap/CLAUDE.md= survive under t0001.10.
 
-*** TODO [#A] t0012.1 Move the superseded design notes to =docs/attic/=
+*** DONE [#A] t0012.1 Move the superseded design notes to =docs/attic/=
 Why: =docs/mwsync-ng.md=, =mwsync-ng-CHATGPT.md=, =mwsync-ng-CLAUDE.md=, and
 =roadmap.md= are June 2026 design explorations overtaken by the actual import,
 and =mwsync-ng-CLAUDE.md= still describes =mwmap= as a sibling repository

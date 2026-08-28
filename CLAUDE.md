@@ -56,7 +56,7 @@ Push requires `MWSYNC_MW_USER` and `MWSYNC_MW_PASSWORD` (MediaWiki bot credentia
 
 ### Architecture
 
-Read `docs/architecture-mwsync.md` first — it is current and covers the runtime model in detail. `docs/roadmap.md` describes the cache redesign that mainline now implements; `docs/legacy.md` describes the older `_cache/server--<Article_Key>.mw` snapshot format that is no longer read as normal state. `docs/fsck.md` and `docs/migrate.md` specify the detect/fix split between those two subcommands.
+Read `docs/architecture-mwsync.md` first — it is current and covers the runtime model in detail. `docs/attic/roadmap.md` describes the cache redesign that mainline now implements, and is retained as history rather than guidance (see `docs/attic/README.md`); `docs/legacy.md` describes the older `_cache/server--<Article_Key>.mw` snapshot format that is no longer read as normal state. `docs/fsck.md` and `docs/migrate.md` specify the detect/fix split between those two subcommands.
 
 Things that aren't obvious from one file alone:
 
