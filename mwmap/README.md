@@ -114,7 +114,7 @@ network behavior in a separate integration test (see [Testing](docs/testing.md))
 
 * [Architecture](../docs/architecture.md)
 * [Git subcommand mapping](../docs/git-mapping.md)
-* [Migration from mwsync](../docs/migration.md)
+* [Migration](../docs/migrate.md)
 * [Multi-upstream design](../docs/multi-upstream.md)
 * [Preview design](docs/preview.md)
 * [Testing](docs/testing.md)

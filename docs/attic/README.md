@@ -30,7 +30,7 @@ of the repository.
   that arrangement, which no longer exists.
 - `mwsync-ng-GEMINI.md` — Gemini's legacy-to-`mwmap` migration guide. A
   near-duplicate of the original `mwmap/docs/migration.md` draft, both of
-  which are superseded by the current `mwmap/docs/migration.md`.
+  which are superseded by the unified `docs/migrate.md`.
 - `roadmap.md` — the `mwsync.py` cache redesign: the move from flat
   `_cache/server--<Article_Key>.mw` snapshots to per-article directories
   with revid-named revision files. Mainline implements this, so it reads

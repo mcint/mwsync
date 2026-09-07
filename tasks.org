@@ -226,7 +226,7 @@ and explain cross-tool state instead of leaving silent dual-management in
 place, but do not remove coexistence before the replacement reaches parity.
 
 *** TODO [#A] t0004.1 Read legacy =mwsync.yaml=/=_cache/= state instead of hand-copying it
-Why: today's draft process (=docs/migration.md=) has a user manually retype
+Why: today's draft process (=docs/migrate.md=) has a user manually retype
 each =mwsync.yaml= article entry into =_mwmap/mwmap.yaml=.  Done: =mwmap= can
 import an explicitly selected legacy pairing by local path, or all pairings only
 with =--all=, and derive equivalent mappings from =mwsync.yaml=, revision
