@@ -9,7 +9,7 @@ upstream revision. On conflict the file is written with conflict markers and
 `base_revid` is left unchanged, so re-running after `fetch` stays meaningful.
 
 Typical call stack:
-  run_merge() -> merge_selected() -> _merge_one() per mapping
+  run_merge() -> select_targets() -> merge_selected() -> _merge_one() per target
 """
 
 from __future__ import annotations
@@ -17,11 +17,11 @@ from __future__ import annotations
 import argparse
 from collections import namedtuple
 
+from mwmap.commands.selection import Target, select_targets
 from mwmap.core.textmerge import has_conflict_markers, three_way_merge
 from mwmap.sync import write_local_body
 from mwmap.workspace import (
     cached_body_path,
-    iter_page_mappings,
     load_page_info,
     load_workspace_config,
     save_workspace_config,
@@ -35,38 +35,43 @@ _MergeResult = namedtuple("_MergeResult", "message conflicted base_advanced_to")
 def run_merge(args: argparse.Namespace) -> int:
     """Merge cached upstream into all paired working files (or one path)."""
     config = load_workspace_config(args.root)
-    mappings = iter_page_mappings(config, getattr(args, "path", None))
-    if not mappings:
+    targets = select_targets(config, args)
+    if not targets:
         print("no page mappings to merge")
         return 0
-    return merge_selected(args.root, config, mappings)
+    return merge_selected(args.root, config, targets)
 
 
-def merge_selected(root, config, mappings) -> int:
-    """Merge the given mappings, save advanced bases, return conflict count."""
+def merge_selected(root, config, targets: list[Target]) -> int:
+    """Merge the given targets, save advanced bases, return conflict count.
+
+    A base advances on the selected upstream's record only, so merging one
+    upstream never moves another's idea of what the working file derives from.
+    """
     conflicts = 0
     changed = False
-    for mapping in mappings:
-        result = _merge_one(root, mapping)
+    for target in targets:
+        result = _merge_one(root, target)
         print(result.message)
         if result.conflicted:
             conflicts += 1
         if result.base_advanced_to is not None:
-            mapping["base_revid"] = result.base_advanced_to
+            target.record["base_revid"] = result.base_advanced_to
             changed = True
     if changed:
         save_workspace_config(root, config)
     return 1 if conflicts else 0
 
 
-def _merge_one(root, mapping) -> _MergeResult:
-    """Three-way merge one mapping's upstream into its working file."""
-    remote = mapping.get("remote")
-    pageid = mapping.get("pageid")
+def _merge_one(root, target: Target) -> _MergeResult:
+    """Three-way merge one selected upstream into its working file."""
+    mapping, record = target.mapping, target.record
+    remote = record.get("remote")
+    pageid = record.get("pageid")
     fmt = mapping.get("format", "mw")
     local_path = mapping.get("local_path")
-    base_revid = mapping.get("base_revid")
-    label = f"{remote}:{mapping.get('remote_path')}"
+    base_revid = record.get("base_revid")
+    label = f"{remote}:{record.get('remote_path')}"
 
     info = load_page_info(root, remote, pageid)
     if not info or info.get("current_revid") is None:

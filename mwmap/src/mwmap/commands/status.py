@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import argparse
 
+from mwmap.commands.selection import select_mappings
 from mwmap.workspace import load_workspace_config
 
 
 def run_status(args: argparse.Namespace) -> int:
-    """Print configured remotes and the current mapping count."""
+    """Print configured remotes and the mappings (or one path's mapping)."""
     config = load_workspace_config(args.root)
+    path = getattr(args, "path", None)
     remotes = config.get("remotes") or {}
-    mappings = config.get("mappings") or []
+    mappings = select_mappings(config, path)
 
     print(f"{len(remotes)} remotes")
     for name, remote in remotes.items():

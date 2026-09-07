@@ -200,7 +200,7 @@ Malformed upstream containers, names, or record types raise `ValueError` with
 the local path for context. A present but invalid `upstreams` field never falls
 back to legacy fields. Commands remain responsible for validating remote and
 revision data; their adoption of this access layer is tracked in `t0002.2`
-through `t0002.4`.
+through `t0002.4`, of which `t0002.2` has landed.
 
 `workspace.select_mapping_upstreams(mapping, upstream=None)` layers the shared
 selection rule on top. An explicit name must match a tracked upstream exactly;

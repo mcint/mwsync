@@ -157,11 +157,13 @@ init/remote/status path, and README.md for the full worked command list.
   make a change safely, stop and ask first. This matters most for sync, merge,
   page-identity, and revision-state behavior. Each test starts with a short
   (<500 char) comment stating its intent. See `../docs/testing.md`.
-- **11 tests fail on purpose.** `tests/test_multi_upstream.py` plus
+- **6 tests fail on purpose.** Five in `tests/test_multi_upstream.py` plus
   `test_mediawiki.py::test_create_page_uses_title_and_createonly` are written-
   ahead specifications for root `tasks.org` task `t0002` (multi-upstream). That
   is the expected baseline until `t0002` lands — don't delete or skip them, and
-  report new failures separately from those 11.
+  report new failures separately from those 6. The count shrinks as `t0002`
+  subtasks land; `tests/test_mapping_access.py` (`t0002.1`) and
+  `tests/test_command_selection.py` (`t0002.2`) are fully green.
 - Tests mix subprocess CLI tests (`tests/test_mwmap_cli.py`, spawning
   `mwmap.py`) with in-process unit tests that import `mwmap.*` directly
   (`tests/conftest.py` puts `src/` on `sys.path`). `tests/conftest.py` also

@@ -18,15 +18,15 @@ Both tools can edit the same `.mw` working files but keep independent sync state
 ## Checks
 
 ```bash
-pytest -q                                  # both suites from the root: 77 pass, 32 expected failures
+pytest -q                                  # both suites from the root: 103 pass, 6 expected failures
 pytest -q tests                            # legacy suite only (13 passing)
-pytest -q mwmap/tests                      # next-generation suite (64 passing, 32 failing)
+pytest -q mwmap/tests                      # next-generation suite (90 passing, 6 failing)
 ruff check --no-cache .                    # enforced lint baseline
 python3 -m py_compile mwsync.py ledecopy.py
 python3 mwsync.py --help && python3 mwmap/mwmap.py --help
 ```
 
-Those 32 failures are intentional TDD specifications for `tasks.org` task `t0002` (multi-upstream), written ahead of the code they describe: `mwmap/tests/test_multi_upstream.py`, `mwmap/tests/test_command_selection.py` (`t0002.2`), and one case in `mwmap/tests/test_mediawiki.py`. Do not "fix" them by deleting, skipping, or hiding them behind a narrower test run; report them as the known baseline, separately from any new failure. `.github/workflows/checks.yml` encodes exactly that: lint, both `--help` entry points, the legacy suite, the next-generation suite with the `t0002` spec files excluded, then a non-blocking step that displays the failing specs. When a `t0002` subtask lands, drop its file from the blocking step's `--ignore` list in the same commit.
+Those 6 failures are intentional TDD specifications for `tasks.org` task `t0002` (multi-upstream), written ahead of the code they describe: five in `mwmap/tests/test_multi_upstream.py` and one case in `mwmap/tests/test_mediawiki.py`. Do not "fix" them by deleting, skipping, or hiding them behind a narrower test run; report them as the known baseline, separately from any new failure. `.github/workflows/checks.yml` encodes exactly that: lint, both `--help` entry points, the legacy suite, the next-generation suite with the `t0002` spec files excluded, then a non-blocking step that displays the failing specs. When a `t0002` subtask lands, drop its file from the blocking step's `--ignore` list in the same commit.
 
 `pytest.ini` pins `testpaths` on purpose. The checkout contains local-only symlinks kept out of git via `.git/info/exclude` — `mwmap2/` (the standalone pre-merge `mwmap` checkout, archive reference only), `mwsync-electowiki/` (a live working directory holding real article content), and `feb2026/`. Do not collect, lint, or edit through them.
 

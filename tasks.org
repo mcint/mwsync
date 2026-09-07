@@ -121,12 +121,22 @@ and preserves schema until an explicit migration. Verified 2026-09-06: all 11
 access-layer cases pass; combined baseline is 62 passed and 11 expected failures.
 Command adoption follows in t0002.2 through t0002.4.
 
-*** TODO [#A] t0002.2 Add per-article and per-upstream command selection
+*** DONE [#A] t0002.2 Add per-article and per-upstream command selection
 Done: support =status [PATH]=, =fetch [PATH] [--upstream NAME]=,
 =merge [PATH] [--upstream NAME]=, =preview [PATH] [--upstream NAME]=, and
 =push [PATH] [--upstream NAME]=.
 Reject unknown or ambiguous upstream names; keep =pull= and an unqualified
 =preview= on the primary upstream by default.
+Implemented =workspace.select_mapping_upstreams= over =iter_mapping_upstreams=
+and =commands/selection.py=, which turns a bad selection into a nonzero exit
+before any command builds a remote or writes to cache, working files, or
+=mwmap.yaml=.  =merge= and =push= now advance =base_revid= on the selected
+upstream's record rather than the mapping.  A named =PATH= must match exactly
+one mapping: no match and a duplicate match are both errors.
+Verified 2026-09-07: all 36 selection cases pass, and the work also turned five
+=test_multi_upstream.py= cases green; combined baseline is 103 passed and 6
+expected failures.  =commit= is deliberately untouched — it still accepts a
+=PATH= without the missing/duplicate check, and =t0002.7= re-homes it.
 
 *** TODO [#A] t0002.3 Upgrade status and fsck for mixed mapping schemas
 Done: report every upstream and its state, retain readable legacy output, allow

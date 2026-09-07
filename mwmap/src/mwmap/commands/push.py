@@ -11,7 +11,8 @@ The login/CSRF/edit primitives are copied from legacy mwsync.py (see
 docs/mwmap-migration-2026.md); credentials come from the environment, never config.
 
 Typical call stack:
-  run_push() -> remote.login() once per remote -> sync.push_mapping() per page
+  run_push() -> select_targets() -> remote.login() once per remote
+             -> sync.push_mapping() per target
 """
 
 from __future__ import annotations
@@ -20,12 +21,12 @@ import argparse
 import os
 import sys
 
+from mwmap.commands.selection import select_targets
 from mwmap.core.mediawiki import MediaWikiEditConflict, MediaWikiError
 from mwmap.core.misc import die
 from mwmap.sync import push_mapping, remote_for_mapping
 from mwmap.workspace import (
     clear_pending_commit,
-    iter_page_mappings,
     load_workspace_config,
     pending_commit_body_path,
     read_pending_commit,
@@ -39,31 +40,33 @@ PASSWORD_ENV = "MWMAP_MW_PASSWORD"
 def run_push(args: argparse.Namespace) -> int:
     """Publish staged commits to MediaWiki (run `commit` first)."""
     config = load_workspace_config(args.root)
-    mappings = iter_page_mappings(config, getattr(args, "path", None))
-    if not mappings:
+    targets = select_targets(config, args)
+    if not targets:
         print("no page mappings to push")
         return 0
 
-    plan = []  # (mapping, meta, body)
-    for mapping in mappings:
-        label = f"{mapping.get('remote')}:{mapping.get('remote_path')}"
-        meta = read_pending_commit(args.root, mapping["remote"], mapping["pageid"])
+    plan = []  # (target, meta, body)
+    for target in targets:
+        record = target.record
+        label = f"{record.get('remote')}:{record.get('remote_path')}"
+        meta = read_pending_commit(args.root, record["remote"], record["pageid"])
         if meta is None:
             print(f"{label}: nothing to push (no pending commit; run 'mwmap commit' first)")
             continue
         body = pending_commit_body_path(
-            args.root, mapping["remote"], mapping["pageid"]
+            args.root, record["remote"], record["pageid"]
         ).read_text(encoding="utf-8")
-        plan.append((mapping, meta, body))
+        plan.append((target, meta, body))
 
     if not plan:
         return 0
 
     if getattr(args, "dry_run", False):
-        for mapping, meta, body in plan:
-            label = f"{mapping.get('remote')}:{mapping.get('remote_path')}"
+        for target, meta, body in plan:
+            record = target.record
+            label = f"{record.get('remote')}:{record.get('remote_path')}"
             print(
-                f"would push {label} (page {mapping['pageid']}, base "
+                f"would push {label} (page {record['pageid']}, base "
                 f"{meta.get('base_revid')}, {len(body)} chars): {meta.get('summary')}"
             )
         return 0
@@ -77,9 +80,10 @@ def run_push(args: argparse.Namespace) -> int:
     logged_in: set[str] = set()
     changed = False
     failures = 0
-    for mapping, meta, body in plan:
-        label = f"{mapping.get('remote')}:{mapping.get('remote_path')}"
-        remote = remote_for_mapping(config, mapping, remotes)
+    for target, meta, body in plan:
+        mapping, record = target.mapping, target.record
+        label = f"{record.get('remote')}:{record.get('remote_path')}"
+        remote = remote_for_mapping(config, record, remotes)
         if remote.name not in logged_in:
             try:
                 remote.login(username, password)
@@ -88,7 +92,7 @@ def run_push(args: argparse.Namespace) -> int:
             logged_in.add(remote.name)
         try:
             new_revid = push_mapping(
-                args.root, remote, mapping, body, meta.get("summary", ""), meta.get("base_revid")
+                args.root, remote, record, body, meta.get("summary", ""), meta.get("base_revid")
             )
         except MediaWikiEditConflict as exc:
             print(
@@ -102,8 +106,8 @@ def run_push(args: argparse.Namespace) -> int:
             print(f"{label}: push failed: {exc}", file=sys.stderr)
             failures += 1
             continue
-        mapping["base_revid"] = new_revid
-        clear_pending_commit(args.root, mapping["remote"], mapping["pageid"])
+        record["base_revid"] = new_revid
+        clear_pending_commit(args.root, record["remote"], record["pageid"])
         changed = True
         print(f"{label}: pushed rev {new_revid}")
 

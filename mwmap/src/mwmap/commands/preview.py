@@ -7,7 +7,7 @@ back into mwmap state, mirroring legacy `mwsync.py preview`.
 
 Typical call stack:
   run_preview()
-    -> _select_mapping()
+    -> _select_target()
     -> _preview_source()
     -> remote.preview_wikitext()
     -> _preview_document()
@@ -32,13 +32,13 @@ from typing import Any
 from urllib import parse
 import webbrowser
 
+from mwmap.commands.selection import Target, select_mappings, select_upstreams
 from mwmap.core.mediawiki import MediaWikiError
 from mwmap.core.misc import atomic_write_text, die
 from mwmap.sync import remote_for_mapping, write_local_body
 from mwmap.workspace import (
     cache_page_rev,
     clear_pending_commit,
-    iter_page_mappings,
     load_workspace_config,
     pending_commit_body_path,
     preview_html_path,
@@ -51,18 +51,18 @@ from mwmap.workspace import (
 def run_preview(args: argparse.Namespace) -> int:
     """Render one mapped page through its remote parser."""
     config = load_workspace_config(args.root)
-    mapping = _select_mapping(args.root, config, getattr(args, "path", None))
-    remote_def = (config.get("remotes") or {}).get(mapping["remote"], {})
-    remote = remote_for_mapping(config, mapping, {})
-    source = _preview_source(args.root, mapping, remote_def.get("location", ""))
+    target = _select_target(args.root, config, args)
+    remote_def = (config.get("remotes") or {}).get(target.record["remote"], {})
+    remote = remote_for_mapping(config, target.record, {})
+    source = _preview_source(args.root, target, remote_def.get("location", ""))
 
     try:
         rendered = remote.preview_wikitext(source["title"], source["text"])
     except MediaWikiError as exc:
         die(f"rendering preview failed for {source['label']}: {exc}")
 
-    output = _output_path(args.root, mapping, getattr(args, "output", None))
-    document = _preview_document(remote_def.get("location", ""), mapping, rendered, source)
+    output = _output_path(args.root, target, getattr(args, "output", None))
+    document = _preview_document(remote_def.get("location", ""), target, rendered, source)
     atomic_write_text(output, document)
 
     print(f"Rendered preview for {source['path']}")
@@ -88,48 +88,52 @@ def run_preview(args: argparse.Namespace) -> int:
     finally:
         _close_preview_server(server)
 
-    return _reconcile_saved_preview(args.root, config, mapping, remote, source)
+    return _reconcile_saved_preview(args.root, config, target, remote, source)
 
 
-def _select_mapping(root: Path, config: dict[str, Any], path: str | None) -> dict[str, Any]:
-    """Choose exactly one page mapping, preferring a sole pending commit."""
-    mappings = iter_page_mappings(config, path)
-    if not mappings:
-        target = f" for {path}" if path else ""
-        die(f"no page mapping{target} to preview")
-    if path is not None:
-        return mappings[0]
+def _select_target(root: Path, config: dict[str, Any], args: argparse.Namespace) -> Target:
+    """Choose exactly one target, preferring a sole pending commit.
+
+    An explicit `--upstream` renders through that wiki; omitting it keeps
+    preview on the primary upstream, matching `pull`.
+    """
+    path = getattr(args, "path", None)
+    upstream = getattr(args, "upstream", None)
+    targets = select_upstreams(select_mappings(config, path), upstream)
+    if not targets:
+        die("no page mapping to preview")
+    if len(targets) == 1:
+        return targets[0]
 
     pending = [
-        mapping
-        for mapping in mappings
-        if read_pending_commit(root, mapping["remote"], mapping["pageid"]) is not None
+        target
+        for target in targets
+        if read_pending_commit(root, target.record["remote"], target.record["pageid"]) is not None
     ]
     if len(pending) == 1:
         return pending[0]
     if len(pending) > 1:
         die("multiple pending commits; pass PATH to preview one")
-    if len(mappings) == 1:
-        return mappings[0]
     die("multiple page mappings; pass PATH to preview one")
 
 
-def _preview_source(root: Path, mapping: dict[str, Any], location: str) -> dict[str, Any]:
+def _preview_source(root: Path, target: Target, location: str) -> dict[str, Any]:
     """Return source text and metadata for a pending commit or working file."""
+    mapping, record = target.mapping, target.record
     if mapping.get("format", "mw") != "mw":
         die(f"preview currently supports only raw MediaWiki format: {mapping.get('format')!r}")
 
-    label = f"{mapping.get('remote')}:{mapping.get('remote_path')}"
-    page_url = _view_url(location, str(mapping.get("remote_path") or ""))
-    pending = read_pending_commit(root, mapping["remote"], mapping["pageid"])
+    label = f"{record.get('remote')}:{record.get('remote_path')}"
+    page_url = _view_url(location, str(record.get("remote_path") or ""))
+    pending = read_pending_commit(root, record["remote"], record["pageid"])
     if pending is not None:
-        body_path = pending_commit_body_path(root, mapping["remote"], mapping["pageid"])
+        body_path = pending_commit_body_path(root, record["remote"], record["pageid"])
         return {
             "kind": "pending commit",
             "text": body_path.read_text(encoding="utf-8"),
             "path": body_path,
             "pending": pending,
-            "title": pending.get("title") or mapping.get("remote_path"),
+            "title": pending.get("title") or record.get("remote_path"),
             "summary": pending.get("summary") or "",
             "base_revid": pending.get("base_revid"),
             "label": label,
@@ -144,20 +148,20 @@ def _preview_source(root: Path, mapping: dict[str, Any], location: str) -> dict[
         "text": local_path.read_text(encoding="utf-8"),
         "path": local_path,
         "pending": None,
-        "title": mapping.get("remote_path"),
+        "title": record.get("remote_path"),
         "summary": "",
-        "base_revid": mapping.get("base_revid"),
+        "base_revid": record.get("base_revid"),
         "label": label,
         "page_url": page_url,
     }
 
 
-def _output_path(root: Path, mapping: dict[str, Any], output: str | None) -> Path:
+def _output_path(root: Path, target: Target, output: str | None) -> Path:
     """Return explicit output path or the disposable cache preview path."""
     if output:
         path = Path(output)
         return path if path.is_absolute() else root / path
-    return preview_html_path(root, mapping["remote"], mapping["pageid"])
+    return preview_html_path(root, target.record["remote"], target.record["pageid"])
 
 
 def _file_mode(args: argparse.Namespace) -> bool:
@@ -248,11 +252,11 @@ def _preview_csp() -> str:
 
 
 def _preview_document(
-    location: str, mapping: dict[str, Any], rendered: dict[str, Any], source: dict[str, Any]
+    location: str, target: Target, rendered: dict[str, Any], source: dict[str, Any]
 ) -> str:
     """Return the complete preview HTML document."""
     site_root = _site_root(location)
-    title = str(source.get("title") or mapping.get("remote_path") or "")
+    title = str(source.get("title") or target.record.get("remote_path") or "")
     summary = str(source.get("summary") or "")
     edit_url = _index_url(location, title, summary)
     body_html = _absolutize_preview_urls(str(rendered.get("text") or ""), site_root)
@@ -304,10 +308,10 @@ def _preview_document(
       <details class="mwmap-meta">
         <summary>Preview details</summary>
         <p>Source: {html.escape(str(source.get("path") or ""))} ({html.escape(str(source.get("kind") or ""))})</p>
-        <p>Remote: {html.escape(str(mapping.get("remote") or ""))}</p>
-        <p>Pageid: {html.escape(str(mapping.get("pageid") or ""))}</p>
+        <p>Remote: {html.escape(str(target.record.get("remote") or ""))}</p>
+        <p>Pageid: {html.escape(str(target.record.get("pageid") or ""))}</p>
         <p>Title: {html.escape(title)}</p>
-        <p>Local path: {html.escape(str(mapping.get("local_path") or ""))}</p>
+        <p>Local path: {html.escape(str(target.mapping.get("local_path") or ""))}</p>
         <p>Base revid: {html.escape(str(source.get("base_revid") or "(none)"))}</p>
         <p>Generated: {html.escape(generated_at)}</p>
       </details>
@@ -417,22 +421,23 @@ def _close_preview_server(server: object) -> None:
 def _reconcile_saved_preview(
     root: Path,
     config: dict[str, Any],
-    mapping: dict[str, Any],
+    target: Target,
     remote: Any,
     source: dict[str, Any],
 ) -> int:
     """Adopt a compatible manual browser save into cache/config state."""
+    mapping, record = target.mapping, target.record
     base_revid = _int_or_zero(source.get("base_revid"))
     if not base_revid:
         print("No base revision recorded; preview proposal left unchanged.")
         return 0
 
-    content, metadata = remote.fetch_page_by_id(mapping["pageid"])
+    content, metadata = remote.fetch_page_by_id(record["pageid"])
     latest_revid = _int_or_zero(metadata.get("revid"))
     parentid = _int_or_zero(metadata.get("parentid"))
     if latest_revid == base_revid:
         print("No matching on-wiki save found; preview proposal left unchanged.")
-        _print_pending_still_exists(root, mapping)
+        _print_pending_still_exists(root, target)
         return 0
     if parentid != base_revid:
         print(
@@ -443,12 +448,12 @@ def _reconcile_saved_preview(
         return 0
 
     cache_page_rev(root, remote.name, content, metadata)
-    update_cache_base(root, remote.name, mapping["pageid"], latest_revid)
-    mapping["base_revid"] = latest_revid
-    target = root / mapping["local_path"]
-    if target.exists() and target.read_text(encoding="utf-8") == source["text"]:
-        write_local_body(mapping.get("format", "mw"), target, content)
-    clear_pending_commit(root, mapping["remote"], mapping["pageid"])
+    update_cache_base(root, remote.name, record["pageid"], latest_revid)
+    record["base_revid"] = latest_revid
+    local = root / mapping["local_path"]
+    if local.exists() and local.read_text(encoding="utf-8") == source["text"]:
+        write_local_body(mapping.get("format", "mw"), local, content)
+    clear_pending_commit(root, record["remote"], record["pageid"])
     save_workspace_config(root, config)
 
     if _normalized_saved_text(content) == _normalized_saved_text(source["text"]):
@@ -458,10 +463,11 @@ def _reconcile_saved_preview(
     return 0
 
 
-def _print_pending_still_exists(root: Path, mapping: dict[str, Any]) -> None:
+def _print_pending_still_exists(root: Path, target: Target) -> None:
     """Tell the user when a pending commit remains after no-op reconcile."""
-    if read_pending_commit(root, mapping["remote"], mapping["pageid"]) is not None:
-        print(f"Pending commit still exists: {pending_commit_body_path(root, mapping['remote'], mapping['pageid'])}")
+    record = target.record
+    if read_pending_commit(root, record["remote"], record["pageid"]) is not None:
+        print(f"Pending commit still exists: {pending_commit_body_path(root, record['remote'], record['pageid'])}")
 
 
 def _normalized_saved_text(text: str) -> str:
