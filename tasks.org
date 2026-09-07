@@ -141,18 +141,25 @@ Verified 2026-09-07: all 42 selection cases pass, and the work also turned five
 expected failures.  =commit= is deliberately untouched — it still accepts a
 =PATH= without the missing/duplicate check, and =t0002.7= re-homes it.
 
-*** TODO [#A] t0002.3 Upgrade status and fsck for mixed mapping schemas
+*** DONE [#A] t0002.3 Upgrade status and fsck for mixed mapping schemas
 Done: report every upstream and its state, retain readable legacy output, allow
 =not_created= targets, and validate each tracked upstream's remote, page ID,
 base revision, and cache independently.
+Implemented per-upstream status (state, primary, base, fetched revision, staged
+edit) and fsck identity/cache checks. Legacy status keeps its existing format;
+fsck reports disposable-cache gaps and base drift without rewriting anything.
 
-*** TODO [#A] t0002.4 Upgrade fetch, merge, pull, and preview
+*** DONE [#A] t0002.4 Upgrade fetch, merge, pull, and preview
 Done: =fetch PATH= visits all tracked upstreams, targeted fetch visits one,
 =merge PATH= merges the primary, and explicit =--upstream NAME= can merge a
 different tracked upstream without changing =primary_upstream=.  =pull=
 fetches and merges only the primary, and advancing one base never advances
 another.  Preview renders through the primary wiki by default or through an
 explicitly selected target wiki.
+Default fetch now selects every upstream and reports/skips =not_created=
+targets. Explicit fetch still selects one; pull retains primary-only selection.
+Verified with existing offline tests: 112 passed, 3 remaining write-related
+failures. All eight passing multi-upstream cases now run in blocking CI.
 
 *** TODO [#A] t0002.5 Implement page-at-a-time upstream pairing
 Done: =pair page crostini:California California.mw= attaches a second upstream

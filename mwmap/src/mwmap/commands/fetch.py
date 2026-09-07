@@ -21,7 +21,7 @@ from mwmap.core.remote import Remote
 def run_fetch(args: argparse.Namespace) -> int:
     """Fetch upstream revisions for all paired pages (or one path) into cache."""
     config = load_workspace_config(args.root)
-    targets = select_targets(config, args)
+    targets = select_targets(config, args, all_upstreams=True)
     if not targets:
         print("no page mappings to fetch")
         return 0
@@ -33,11 +33,14 @@ def fetch_selected(root, config, targets: list[Target]) -> None:
     """Fetch the given targets into cache and report each result."""
     remotes: dict[str, Remote] = {}
     for _mapping, _upstream, record in targets:
+        label = f"{record.get('remote')}:{record.get('remote_path')}"
+        if record.get("state") == "not_created":
+            print(f"{label}: not_created; skipping fetch")
+            continue
         remote = remote_for_mapping(config, record, remotes)
         metadata = fetch_mapping(root, remote, record)
         new_revid = metadata.get("revid")
         base_revid = record.get("base_revid")
-        label = f"{record.get('remote')}:{record.get('remote_path')}"
         if new_revid == base_revid:
             print(f"{label}: up to date (rev {new_revid})")
         else:

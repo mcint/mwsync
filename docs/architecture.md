@@ -200,7 +200,7 @@ Malformed upstream containers, names, or record types raise `ValueError` with
 the local path for context. A present but invalid `upstreams` field never falls
 back to legacy fields. Commands remain responsible for validating remote and
 revision data; their adoption of this access layer is tracked in `t0002.2`
-through `t0002.4`, of which `t0002.2` has landed.
+through `t0002.4`, all of which have landed.
 
 `workspace.select_mapping_upstreams(mapping, upstream=None)` layers the shared
 selection rule on top. An explicit name must match a tracked upstream exactly;
@@ -210,9 +210,17 @@ or the sole upstream of a mapping that records no primary. Three cases raise
 `primary_upstream` naming an upstream that is not tracked, and several
 upstreams with no primary recorded. None of them fall back to another entry,
 because every fallback here would read or write a wiki page the caller did not
-name. It returns a list so that verbs which visit every tracked upstream can
-select through the same call; each selection resolves to exactly one record
-today.
+name. Each call resolves to exactly one record. The command selection layer
+uses `iter_mapping_upstreams` instead for unqualified fetch, visiting all
+upstreams without requiring a primary. Fetch reports and skips `not_created`
+entries. Pull continues to select only the primary for both fetch and merge.
+
+Status lists every upstream with its state, primary designation, recorded base,
+fetched revision, and any pending edit in the current per-upstream cache.
+Legacy status retains its one-line mapping format. Fsck checks each upstream's
+remote and identity independently, permits null identities for `not_created`
+targets, and reports missing cache data or cached/config base drift. Neither
+command rewrites the configuration or repairs the cache.
 
 Selection failures are configuration errors, not runtime ones, so command
 handlers resolve the path and the upstream for every selected mapping before

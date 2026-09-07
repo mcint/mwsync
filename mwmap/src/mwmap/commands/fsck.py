@@ -17,7 +17,13 @@ import sys
 
 import yaml
 
-from mwmap.workspace import cache_dir, load_workspace_config, page_cache_dir
+from mwmap.workspace import (
+    cache_dir,
+    iter_mapping_upstreams,
+    load_page_info,
+    load_workspace_config,
+    page_cache_dir,
+)
 
 
 def run_fsck(args: argparse.Namespace) -> int:
@@ -111,20 +117,76 @@ def _check_mappings(args, config, errors: list[str], warnings: list[str]) -> Non
     remotes = config.get("remotes") or {}
     for mapping in config.get("mappings") or []:
         local_path = mapping.get("local_path")
-        remote = mapping.get("remote")
-        if remote not in remotes:
-            errors.append(f"mapping {local_path!r} references unknown remote {remote!r}")
         if local_path and not (args.root / local_path).exists():
             warnings.append(f"mapping local file missing: {local_path}")
+        if mapping.get("type") != "page":
+            continue
+        try:
+            upstreams = iter_mapping_upstreams(mapping)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        primary = mapping.get("primary_upstream")
+        if "upstreams" in mapping and (
+            (primary is None and len(upstreams) > 1)
+            or (primary is not None and (
+                not isinstance(primary, str) or primary not in dict(upstreams)
+            ))
+        ):
+            errors.append(f"mapping {local_path!r} has invalid primary_upstream {primary!r}")
+        for name, record in upstreams:
+            label = f"mapping {local_path!r} upstream {name!r}"
+            _check_upstream(args.root, remotes, record, label, errors, warnings)
 
-        pageid = mapping.get("pageid")
-        base_revid = mapping.get("base_revid")
-        if remote in remotes and pageid is not None and base_revid is not None:
-            history = page_cache_dir(args.root, str(remote), pageid) / "history.jsonl"
-            if history.exists() and str(base_revid) not in _history_revids(history):
-                warnings.append(
-                    f"base_revid {base_revid} not found in cache for {remote}:{pageid}"
-                )
+
+def _check_upstream(root, remotes, record, label, errors, warnings) -> None:
+    """Validate one upstream's identity and compare its durable base with cache."""
+    remote = record.get("remote")
+    if not isinstance(remote, str) or remote not in remotes:
+        errors.append(f"{label} references unknown remote {remote!r}")
+        return
+    pageid, base = record.get("pageid"), record.get("base_revid")
+    state = record.get("state", "tracked")
+    if state == "not_created":
+        if pageid is not None or base is not None:
+            errors.append(f"{label}: not_created upstream must have null pageid and base_revid")
+        if not isinstance(record.get("remote_path"), str) or not record["remote_path"].strip():
+            errors.append(f"{label}: not_created upstream needs a remote_path title")
+        return
+    if state != "tracked":
+        errors.append(f"{label}: unknown state {state!r}")
+        return
+    for field, value in (("pageid", pageid), ("base_revid", base)):
+        if not _positive_revision_id(value):
+            errors.append(f"{label}: invalid {field} {value!r}")
+    if not _positive_revision_id(pageid) or not _positive_revision_id(base):
+        return
+
+    page_dir = page_cache_dir(root, remote, pageid)
+    history = page_dir / "history.jsonl"
+    if not page_dir.exists():
+        warnings.append(f"{label}: cache missing for {remote}:{pageid}")
+        return
+    if history.exists() and str(base) not in _history_revids(history):
+        warnings.append(f"{label}: base_revid {base} not found in cache for {remote}:{pageid}")
+    if not (page_dir / f"{base}.mw").exists():
+        warnings.append(f"{label}: base body {base}.mw missing from cache")
+    info = load_page_info(root, remote, pageid)
+    if info is not None and str(info.get("base_revid")) != str(base):
+        warnings.append(
+            f"{label}: cached base_revid {info.get('base_revid')} differs from config base {base}"
+        )
+
+
+def _positive_revision_id(value) -> bool:
+    """Accept positive integer IDs, including numeric strings in older configs."""
+    return (
+        isinstance(value, (int, str))
+        and not isinstance(value, bool)
+        and str(value).isascii()
+        and str(value).isdigit()
+        and int(value) > 0
+    )
 
 
 def _history_revids(history) -> set[str]:

@@ -61,7 +61,9 @@ def build_cli_parser() -> argparse.ArgumentParser:
 
     p_fetch = sub.add_parser("fetch", help="Fetch upstream revisions into the cache")
     p_fetch.add_argument("path", nargs="?", help="Limit to one paired local path")
-    p_fetch.add_argument("--upstream", help=UPSTREAM_HELP)
+    p_fetch.add_argument(
+        "--upstream", help="Fetch one upstream by name (default: all tracked upstreams)"
+    )
     p_fetch.set_defaults(func=run_fetch)
 
     p_fsck = sub.add_parser("fsck", help="Check cache and mapping integrity")

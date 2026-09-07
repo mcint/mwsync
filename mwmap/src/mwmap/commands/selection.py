@@ -16,7 +16,7 @@ from collections import Counter
 from typing import Any, NamedTuple
 
 from mwmap.core.misc import die
-from mwmap.workspace import iter_page_mappings, select_mapping_upstreams
+from mwmap.workspace import iter_mapping_upstreams, iter_page_mappings, select_mapping_upstreams
 
 
 class Target(NamedTuple):
@@ -63,19 +63,27 @@ def select_mappings(config: dict[str, Any], path: str | None) -> list[dict[str, 
     return mappings
 
 
-def select_upstreams(mappings: list[dict[str, Any]], upstream: str | None) -> list[Target]:
-    """Pair each mapping with the upstream record to act on, or exit nonzero."""
+def select_upstreams(
+    mappings: list[dict[str, Any]], upstream: str | None, *, all_upstreams: bool = False
+) -> list[Target]:
+    """Resolve explicit names, or each mapping's primary (all entries for fetch)."""
     targets = []
     for mapping in mappings:
         try:
-            selected = select_mapping_upstreams(mapping, upstream)
+            selected = (
+                iter_mapping_upstreams(mapping)
+                if all_upstreams and upstream is None
+                else select_mapping_upstreams(mapping, upstream)
+            )
         except ValueError as exc:
             die(str(exc))
         targets.extend(Target(mapping, name, record) for name, record in selected)
     return targets
 
 
-def select_targets(config: dict[str, Any], args: argparse.Namespace) -> list[Target]:
+def select_targets(
+    config: dict[str, Any], args: argparse.Namespace, *, all_upstreams: bool = False
+) -> list[Target]:
     """Resolve PATH and `--upstream` into the units of work a command acts on.
 
     Commands that reach a remote or write come through here, so a workspace-wide
@@ -86,4 +94,6 @@ def select_targets(config: dict[str, Any], args: argparse.Namespace) -> list[Tar
     mappings = select_mappings(config, path)
     if path is None:
         reject_duplicate_paths(mappings)
-    return select_upstreams(mappings, getattr(args, "upstream", None))
+    return select_upstreams(
+        mappings, getattr(args, "upstream", None), all_upstreams=all_upstreams
+    )
