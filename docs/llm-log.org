@@ -152,3 +152,4 @@ adopted by Gemini on 2026-06-11.
 ** Codex [2026-09-06 Sun 19:57 PDT]: Complete t0012: unify docs, preserve test policy, and verify source and HTML links. :repo:
 ** Codex [2026-09-06 Sun 20:36 PDT]: Add 11 failing mapping-access cases for t0002.1; combined baseline: 51 pass, 22 fail. :mwmap:
 ** Codex [2026-09-06 Sun 21:37 PDT]: Complete t0002.1 mapping access; 11 new cases pass, with 11 existing failures remaining. :mwmap:
+** Codex [2026-09-06 Sun 23:08 PDT]: Specify t0002.2 selectors in 36 offline cases; 35 fail as expected and one already passes. :mwmap:
