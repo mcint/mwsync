@@ -453,6 +453,47 @@ def iter_mapping_upstreams(
     return list(upstreams.items())
 
 
+def select_mapping_upstreams(
+    mapping: dict[str, Any], upstream: str | None = None
+) -> list[tuple[str, dict[str, Any]]]:
+    """Return the upstream records a command should act on, by name or default.
+
+    Wraps `iter_mapping_upstreams` with the selection rule the commands share:
+    an explicit name must match a tracked upstream exactly, and an omitted name
+    means the legacy remote or the recorded `primary_upstream`. Returns a list
+    because verbs that visit every tracked upstream select through this same
+    call shape; today every selection resolves to exactly one record.
+
+    Raises ValueError, naming the local path, when no single upstream is
+    implied. A bad explicit name never falls back to the default, and a stale
+    `primary_upstream` is an error rather than a silent choice of some other
+    entry — either would push an edit at a page the caller did not name.
+    """
+    label = mapping.get("local_path", "<unknown path>")
+    available = iter_mapping_upstreams(mapping)
+    by_name = dict(available)
+    known = ", ".join(sorted(by_name))
+
+    if upstream is not None:
+        if upstream not in by_name:
+            raise ValueError(f"{label}: unknown upstream {upstream!r} (tracked: {known})")
+        return [(upstream, by_name[upstream])]
+
+    primary = mapping.get("primary_upstream")
+    if primary is not None:
+        if primary not in by_name:
+            raise ValueError(
+                f"{label}: primary_upstream {primary!r} is not a tracked upstream "
+                f"(tracked: {known})"
+            )
+        return [(primary, by_name[primary])]
+    if len(available) == 1:
+        return available
+    raise ValueError(
+        f"{label}: no primary_upstream recorded; name one with --upstream (tracked: {known})"
+    )
+
+
 def write_hist_entry(page_dir: Path, fetched: dict[str, Any]) -> None:
     """Merge one revision record into a chronological `history.jsonl`."""
     history_path = page_dir / "history.jsonl"

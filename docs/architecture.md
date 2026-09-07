@@ -199,8 +199,25 @@ without changing its schema. Reads insert no defaults or migration fields.
 Malformed upstream containers, names, or record types raise `ValueError` with
 the local path for context. A present but invalid `upstreams` field never falls
 back to legacy fields. Commands remain responsible for validating remote and
-revision data and selecting a primary or explicit upstream; their adoption of
-this access layer is tracked in `t0002.2` through `t0002.4`.
+revision data; their adoption of this access layer is tracked in `t0002.2`
+through `t0002.4`.
+
+`workspace.select_mapping_upstreams(mapping, upstream=None)` layers the shared
+selection rule on top. An explicit name must match a tracked upstream exactly;
+an omitted name means the legacy remote, or the recorded `primary_upstream`,
+or the sole upstream of a mapping that records no primary. Three cases raise
+`ValueError` rather than choosing for the caller: an unknown explicit name, a
+`primary_upstream` naming an upstream that is not tracked, and several
+upstreams with no primary recorded. None of them fall back to another entry,
+because every fallback here would read or write a wiki page the caller did not
+name. It returns a list so that verbs which visit every tracked upstream can
+select through the same call; each selection resolves to exactly one record
+today.
+
+Selection failures are configuration errors, not runtime ones, so command
+handlers resolve the path and the upstream for every selected mapping before
+building a remote or writing anything — a rejected selection leaves the cache,
+the working files, and `mwmap.yaml` byte-identical.
 
 ## Source Layout
 

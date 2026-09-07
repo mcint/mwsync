@@ -41,14 +41,21 @@ pytest -q                                  # combined, intentionally red in t000
 
 Install test and lint dependencies with `pip install -r requirements-dev.txt`.
 CI enforces the legacy suite, the 49 currently passing next-generation tests,
-and Ruff lint. It also runs the 11 `t0002` specifications as a visible
+and Ruff lint. It also runs the 46 `t0002` specifications as a visible
 non-blocking step. Bare `pytest` remains intentionally red until those features
 are implemented.
 
-The combined baseline verified on 2026-09-06 is 62 passing tests and 11 expected
-`t0002` failures: ten in `mwmap/tests/test_multi_upstream.py` and
+The combined baseline verified on 2026-09-06 is 77 passing tests and 32 expected
+`t0002` failures: nine in `mwmap/tests/test_multi_upstream.py`, 22 in
+`mwmap/tests/test_command_selection.py`, and
 `test_create_page_uses_title_and_createonly` in `mwmap/tests/test_mediawiki.py`.
 Report those failures separately from any new regressions.
+
+CI excludes a whole specification file rather than listing individual cases, so
+`test_command_selection.py` is ignored in the blocking step even though one of
+its 36 cases already passes. Each exclusion comes back out when its task lands:
+`test_command_selection.py` at the end of `t0002.2`,
+`test_multi_upstream.py` when `t0002.4` completes.
 
 The 11 cases in `mwmap/tests/test_mapping_access.py` now pass: they cover
 schema-preserving reads and updates, independent upstream state, missing-page

@@ -153,3 +153,5 @@ adopted by Gemini on 2026-06-11.
 ** Codex [2026-09-06 Sun 20:36 PDT]: Add 11 failing mapping-access cases for t0002.1; combined baseline: 51 pass, 22 fail. :mwmap:
 ** Codex [2026-09-06 Sun 21:37 PDT]: Complete t0002.1 mapping access; 11 new cases pass, with 11 existing failures remaining. :mwmap:
 ** Codex [2026-09-06 Sun 23:08 PDT]: Specify t0002.2 selectors in 36 offline cases; 35 fail as expected and one already passes. :mwmap:
+** Claude [2026-09-06 Sun 23:49 PDT]: Restore green CI after the t0002.2 spec commit: exclude =test_command_selection.py= from the blocking next-generation step and display it alongside the other =t0002= specifications. :repo:
+** Claude [2026-09-06 Sun 23:52 PDT]: Add =workspace.select_mapping_upstreams= and the =--upstream= / =status PATH= parser surface for t0002.2, document the selection contract in =docs/architecture.md=, and refresh the baselines in =CLAUDE.md= and =docs/testing.md=; 14 selection cases plus one older =t0002= parser specification now pass (77 passing, 32 expected failures). :mwmap:

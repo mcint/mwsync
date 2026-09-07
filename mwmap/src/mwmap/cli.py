@@ -23,6 +23,11 @@ from mwmap.commands.remote import run_remote_add
 from mwmap.commands.status import run_status
 
 
+# `pull` and `commit` deliberately have no --upstream: pull stays on the primary
+# upstream (t0002.2), and a commit stages one local body for every target.
+UPSTREAM_HELP = "Act on one tracked upstream by name (default: the mapping's primary)"
+
+
 def build_cli_parser() -> argparse.ArgumentParser:
     """Build the first-version mwmap command parser."""
     parser = argparse.ArgumentParser(prog="mwmap.py")
@@ -56,6 +61,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
 
     p_fetch = sub.add_parser("fetch", help="Fetch upstream revisions into the cache")
     p_fetch.add_argument("path", nargs="?", help="Limit to one paired local path")
+    p_fetch.add_argument("--upstream", help=UPSTREAM_HELP)
     p_fetch.set_defaults(func=run_fetch)
 
     p_fsck = sub.add_parser("fsck", help="Check cache and mapping integrity")
@@ -66,6 +72,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
 
     p_merge = sub.add_parser("merge", help="Merge cached upstream into working files")
     p_merge.add_argument("path", nargs="?", help="Limit to one paired local path")
+    p_merge.add_argument("--upstream", help=UPSTREAM_HELP)
     p_merge.set_defaults(func=run_merge)
 
     p_migrate = sub.add_parser("migrate", help="Upgrade legacy page mappings")
@@ -91,6 +98,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Write preview HTML and print a file:// link without serving",
     )
+    p_preview.add_argument("--upstream", help=UPSTREAM_HELP)
     p_preview.set_defaults(func=run_preview)
 
     p_pull = sub.add_parser("pull", help="Fetch then merge (git pull)")
@@ -104,6 +112,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Show what would be pushed without contacting MediaWiki",
     )
+    p_push.add_argument("--upstream", help=UPSTREAM_HELP)
     p_push.set_defaults(func=run_push)
 
     p_remote = sub.add_parser("remote", help="Manage remotes")
@@ -115,6 +124,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
     p_remote_add.set_defaults(func=run_remote_add)
 
     p_status = sub.add_parser("status", help="Show workspace status")
+    p_status.add_argument("path", nargs="?", help="Limit to one paired local path")
     p_status.set_defaults(func=run_status)
 
     return parser

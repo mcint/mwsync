@@ -31,9 +31,11 @@ jobs:
         run: >-
           pytest -q mwmap/tests
           --ignore=mwmap/tests/test_multi_upstream.py
+          --ignore=mwmap/tests/test_command_selection.py
           --deselect=tests/test_mediawiki.py::test_create_page_uses_title_and_createonly
       - name: Display t0002 failing specifications
         continue-on-error: true
         run: >-
           pytest -q mwmap/tests/test_multi_upstream.py
+          mwmap/tests/test_command_selection.py
           mwmap/tests/test_mediawiki.py::test_create_page_uses_title_and_createonly
