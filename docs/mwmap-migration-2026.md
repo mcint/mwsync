@@ -32,6 +32,32 @@ candidate. A function that *resolves an article key*, *reads a ref file*, or
 model — copying it wholesale would re-introduce the page-move orphaning and
 git-like `refs/` store that `mwmap` exists to avoid.
 
+## Subcommand Parity & Replacement Status
+
+The following matrix tracks each legacy `mwsync` subcommand, its corresponding verb in `mwmap`, the current implementation status toward full replacement, and the associated task in [`tasks.org`](../tasks.org):
+
+| Legacy `mwsync` Subcommand | Next-Gen `mwmap` Counterpart | Replacement Status | Roadmap Task / Notes |
+| :--- | :--- | :--- | :--- |
+| `init` | `init` | **Implemented** | Working; creates `_mwmap/` metadata and cache. |
+| `add` | `pair page` | **Planned** | Tracked in `t0002.5` / [`git-mapping.md`](git-mapping.md); links remote page to local path. |
+| `checkout` | `clone` | **Implemented** | Working; single-page URL onboarding. `checkout` is kept as a deprecated compatibility alias. |
+| `fetch` | `fetch` | **In Progress** | Single-upstream working; multi-upstream selector/fanout in progress (`t0002.4`). |
+| `commit` | `commit` | **In Progress** | Single-upstream working; mapping-scoped commit in progress (`t0002.7`). |
+| `push` | `push` | **In Progress** | Single-upstream working; multi-upstream targeted push & credentials in progress (`t0002.8`, `t0002.10`). |
+| `diff` | `diff` | **Not Started** | Tracked in `t0006.1`; compare working, base, fetched, and staged content. |
+| `difftool` | `difftool` | **Not Started** | Tracked in `t0006.1`; launch external GUI diff viewer (`meld`). |
+| `preview` | `preview` | **In Progress** | Local wikitext rendering working; multi-upstream target selection in progress (`t0002.4`). |
+| `merge` | `merge` | **In Progress** | 3-way pure-Python merge working; `--upstream` selector in progress (`t0002.4`). |
+| `restore` | `restore` | **Not Started** | Tracked in `t0006.2`; reset working file from recorded `base_revid`. |
+| `log` | `log` | **Not Started** | Tracked in `t0006.3`; inspect cached revision history ledger (`history.jsonl`). |
+| `show` | `show` | **Not Started** | Tracked in `t0006.3`; display cached revision body wikitext. |
+| `fsck` | `fsck` | **In Progress** | Cache & mapping checks working; mixed schema and legacy drift checks in progress (`t0002.3`, `t0004.3`). |
+| `migrate` | `migrate` | **In Progress** | Single-to-multi upstream upgrade working (`t0003.1`); legacy `mwsync` article import in progress (`t0004.1`). See [`migrate.md`](migrate.md). |
+| `status` | `status` | **In Progress** | Basic status working; multi-upstream tracking status in progress (`t0002.3`). |
+| `info` | `info` / `status` | **Not Started** | Detailed page identity and revision provenance output. |
+| *(n/a)* | `pull` | **Implemented** | Git-like convenience wrapper: `fetch` + `merge`. |
+| *(n/a)* | `remote` | **Implemented** | Manage named remotes (`remote add`). |
+
 ## High-value copy candidates
 
 These are well-tested, fiddly, or security-sensitive — reinventing them is the
