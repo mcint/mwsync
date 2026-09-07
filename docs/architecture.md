@@ -219,6 +219,14 @@ handlers resolve the path and the upstream for every selected mapping before
 building a remote or writing anything — a rejected selection leaves the cache,
 the working files, and `mwmap.yaml` byte-identical.
 
+Two mappings that claim one `local_path` are rejected by the same front end,
+whether a `PATH` named the file or a workspace-wide run reached it: acting on
+both would fetch, merge, or push one working file twice, with the later mapping
+silently winning. `status` is the exception and lists them, because refusing to
+print is a poor way to show someone the duplicate they need to remove. Two
+upstreams for one file belong in that mapping's `upstreams` dictionary, which is
+what the rest of `t0002` builds on.
+
 ## Source Layout
 
 The implementation now uses a small package layout while keeping root-level

@@ -204,6 +204,33 @@ def test_command_rejects_invalid_path_before_work(tmp_path, monkeypatch, capsys,
     assert _snapshot(tmp_path) == before
 
 
+@pytest.mark.parametrize("command", ["fetch", "merge", "preview", "pull", "push"])
+def test_workspace_wide_command_rejects_duplicate_paths(tmp_path, monkeypatch, capsys, command):
+    # Without a PATH to narrow the run, two mappings for one file would sync it twice.
+    mapping = _mapping("legacy")
+    _write_workspace(tmp_path, [mapping, deepcopy(mapping)])
+    before = _snapshot(tmp_path)
+    _reject_remote_access(monkeypatch)
+
+    with pytest.raises(SystemExit) as error:
+        HANDLERS[command](_args(tmp_path, None))
+
+    assert error.value.code != 0
+    captured = capsys.readouterr()
+    assert "Page.mw" in captured.err + captured.out
+    assert _snapshot(tmp_path) == before
+
+
+def test_status_lists_duplicate_paths_instead_of_refusing(tmp_path, capsys):
+    # status is how the duplicate becomes visible, so it reports both rather than exiting.
+    mapping = _mapping("legacy")
+    _write_workspace(tmp_path, [mapping, deepcopy(mapping)])
+
+    assert run_status(_args(tmp_path, None)) == 0
+
+    assert capsys.readouterr().out.count("Page.mw <- ") == 2
+
+
 @pytest.mark.parametrize("command", UPSTREAM_COMMANDS)
 @pytest.mark.parametrize("schema", ["legacy", "multi"])
 def test_command_rejects_unknown_upstream_before_work(tmp_path, monkeypatch, capsys, command, schema):

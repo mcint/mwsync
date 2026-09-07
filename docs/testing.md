@@ -40,12 +40,18 @@ pytest -q                                  # combined, intentionally red in t000
 ```
 
 Install test and lint dependencies with `pip install -r requirements-dev.txt`.
-CI enforces the legacy suite, the 49 currently passing next-generation tests,
-and Ruff lint. It also runs the 6 `t0002` specifications as a visible
-non-blocking step. Bare `pytest` remains intentionally red until those features
-are implemented.
+CI enforces the legacy suite, the 91 currently passing next-generation tests,
+and Ruff lint. It also runs the remaining `t0002` specifications as a visible
+non-blocking step, where 6 of 11 cases still fail. Bare `pytest` remains
+intentionally red until those features are implemented.
 
-The combined baseline verified on 2026-09-07 is 103 passing tests and 6 expected
+The blocking step's two exclusions use different path bases on purpose:
+`--ignore` takes a file path relative to the working directory, while
+`--deselect` takes a node ID relative to pytest's rootdir, which
+`mwmap/pytest.ini` pins to `mwmap/` when the run is scoped to `mwmap/tests`.
+Making the two prefixes match silently stops excluding the specification.
+
+The combined baseline verified on 2026-09-07 is 109 passing tests and 6 expected
 `t0002` failures: five in `mwmap/tests/test_multi_upstream.py` and
 `test_create_page_uses_title_and_createonly` in `mwmap/tests/test_mediawiki.py`.
 Report those failures separately from any new regressions.
@@ -54,11 +60,13 @@ CI excludes a whole specification file rather than listing individual cases, so
 `test_multi_upstream.py` is ignored in the blocking step even though five of its
 ten cases now pass. That exclusion comes out when `t0002.4` completes.
 
-All 11 cases in `mwmap/tests/test_mapping_access.py` (`t0002.1`) and all 36 in
+All 11 cases in `mwmap/tests/test_mapping_access.py` (`t0002.1`) and all 42 in
 `mwmap/tests/test_command_selection.py` (`t0002.2`) now pass: schema-preserving
 reads and updates, independent upstream state, missing-page identities,
 malformed upstream containers, and the `PATH` / `--upstream` selection rules
-each command applies before it builds a remote or writes anything.
+each command applies before it builds a remote or writes anything. The last six
+of those cases cover a workspace-wide run over duplicate `local_path` mappings,
+which the acting commands refuse and `status` reports.
 
 A `pytest.ini` at the repo root is **required**, not optional:
 

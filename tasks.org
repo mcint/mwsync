@@ -132,9 +132,12 @@ and =commands/selection.py=, which turns a bad selection into a nonzero exit
 before any command builds a remote or writes to cache, working files, or
 =mwmap.yaml=.  =merge= and =push= now advance =base_revid= on the selected
 upstream's record rather than the mapping.  A named =PATH= must match exactly
-one mapping: no match and a duplicate match are both errors.
-Verified 2026-09-07: all 36 selection cases pass, and the work also turned five
-=test_multi_upstream.py= cases green; combined baseline is 103 passed and 6
+one mapping: no match and a duplicate match are both errors, and a
+workspace-wide run refuses duplicate =local_path= mappings too rather than
+syncing one working file twice.  =status= still lists them, so the duplicate
+stays visible.
+Verified 2026-09-07: all 42 selection cases pass, and the work also turned five
+=test_multi_upstream.py= cases green; combined baseline is 109 passed and 6
 expected failures.  =commit= is deliberately untouched — it still accepts a
 =PATH= without the missing/duplicate check, and =t0002.7= re-homes it.
 

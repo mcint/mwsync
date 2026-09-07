@@ -18,9 +18,9 @@ Both tools can edit the same `.mw` working files but keep independent sync state
 ## Checks
 
 ```bash
-pytest -q                                  # both suites from the root: 103 pass, 6 expected failures
+pytest -q                                  # both suites from the root: 109 pass, 6 expected failures
 pytest -q tests                            # legacy suite only (13 passing)
-pytest -q mwmap/tests                      # next-generation suite (90 passing, 6 failing)
+pytest -q mwmap/tests                      # next-generation suite (96 passing, 6 failing)
 ruff check --no-cache .                    # enforced lint baseline
 python3 -m py_compile mwsync.py ledecopy.py
 python3 mwsync.py --help && python3 mwmap/mwmap.py --help

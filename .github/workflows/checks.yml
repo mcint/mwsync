@@ -27,6 +27,11 @@ jobs:
           python mwmap/mwmap.py --help >/dev/null
       - name: Run legacy tests
         run: pytest -q tests
+      # The two exclusions below use different path bases on purpose: --ignore
+      # takes a file path relative to the working directory, while --deselect
+      # takes a node ID relative to pytest's rootdir, which mwmap/pytest.ini
+      # pins to mwmap/ for this invocation. Rewriting the --deselect to start
+      # with mwmap/ makes it match nothing and turns this step red.
       - name: Run passing next-generation tests
         run: >-
           pytest -q mwmap/tests

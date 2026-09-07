@@ -32,7 +32,7 @@ from typing import Any
 from urllib import parse
 import webbrowser
 
-from mwmap.commands.selection import Target, select_mappings, select_upstreams
+from mwmap.commands.selection import Target, select_targets
 from mwmap.core.mediawiki import MediaWikiError
 from mwmap.core.misc import atomic_write_text, die
 from mwmap.sync import remote_for_mapping, write_local_body
@@ -97,9 +97,7 @@ def _select_target(root: Path, config: dict[str, Any], args: argparse.Namespace)
     An explicit `--upstream` renders through that wiki; omitting it keeps
     preview on the primary upstream, matching `pull`.
     """
-    path = getattr(args, "path", None)
-    upstream = getattr(args, "upstream", None)
-    targets = select_upstreams(select_mappings(config, path), upstream)
+    targets = select_targets(config, args)
     if not targets:
         die("no page mapping to preview")
     if len(targets) == 1:
