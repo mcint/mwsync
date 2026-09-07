@@ -15,7 +15,7 @@ imported non-destructively onto the `mwmap` branch (not yet merged to `main`;
 see `../docs/repository-merge.md` for the import record). It is the intended
 next-generation replacement for the repo-root legacy `mwsync.py` — read the
 repo-root `CLAUDE.md` for that implementation, and the repo-root
-`docs/coexistence.md` for the rules when both tools manage the same working
+`../docs/coexistence.md` for the rules when both tools manage the same working
 files during the transition. The repo-root `tasks.org` is the locked roadmap
 for that transition; it moved up out of this subdirectory on 2026-08-17, so
 older references to `mwmap/tasks.org` mean that same file.
@@ -25,8 +25,8 @@ source-checkout entry point (adds `src/` to `sys.path`, calls `mwmap.cli.main()`
 that the tests hardcode as `PROJECT_ROOT / "mwmap.py"`; the `mwmap` shell
 wrapper calls `python3 mwmap.py`. Locally, `mwm` is often used as a shorthand
 alias for `mwmap.py` in examples and conversation — the two names are
-interchangeable. This subdirectory also holds design docs (`README.md`,
-`docs/`), contributor guidance (`AGENTS.md`, `GEMINI.md`), and a pytest suite;
+interchangeable. This subdirectory holds `README.md`, contributor guidance
+(`AGENTS.md`, `GEMINI.md`), and a pytest suite; design docs live at `../docs/`;
 the roadmap it follows lives at the repo root (`../tasks.org`, task IDs locked
 as of 2026-08-13). Much of `git log` is still design history rather than
 implementation history.
@@ -67,14 +67,14 @@ full comparison table and rationale). Every command takes a global `--root PATH`
   with unresolved conflict markers or no-op changes.
 - `preview [PATH] [--output PATH] [--open] [--link]` — renders a pending commit
   (preferred) or working file through the remote MediaWiki parser; can reconcile
-  a compatible manual browser save back into local state. See `docs/preview.md`.
+  a compatible manual browser save back into local state. See `../docs/preview.md`.
 - `push [PATH] [--dry-run]` — publishes staged commits to MediaWiki, guarded by
   the staged `base_revid` (an upstream change since that base is rejected as an
   edit conflict — resolve with `pull`, re-`commit`, retry). On success the new
   revision is re-cached, `base_revid` advances, the pending commit clears.
   Credentials come only from `MWMAP_MW_USER` / `MWMAP_MW_PASSWORD` env vars (a
   MediaWiki bot password), never from config. Push/login/CSRF code is adapted
-  from legacy `mwsync.py` (see `../docs/legacy-code-copy.md`).
+  from legacy `mwsync.py` (see `../docs/mwmap-migration-2026.md`).
 - `status` — reports configured remotes and the mapping count.
 - `fsck` — checks cache/mapping integrity (partial writes from a crash mid-fetch,
   drift between cache and durable config).
@@ -156,7 +156,7 @@ init/remote/status path, and README.md for the full worked command list.
   asked.** If existing tests are missing, incomplete, or not targeted enough to
   make a change safely, stop and ask first. This matters most for sync, merge,
   page-identity, and revision-state behavior. Each test starts with a short
-  (<500 char) comment stating its intent. See `docs/testing.md`.
+  (<500 char) comment stating its intent. See `../docs/testing.md`.
 - **11 tests fail on purpose.** `tests/test_multi_upstream.py` plus
   `test_mediawiki.py::test_create_page_uses_title_and_createonly` are written-
   ahead specifications for root `tasks.org` task `t0002` (multi-upstream). That
@@ -172,14 +172,14 @@ init/remote/status path, and README.md for the full worked command list.
   CLI subprocess.
 - **Legacy `mwsync.py` now lives at the combined repo root** (`../mwsync.py`
   from here, a ~3,600-line monolith) — a real tracked file in this same repo,
-  not a gitignored symlink to a separate checkout. `../docs/legacy-code-copy.md`
+  not a gitignored symlink to a separate checkout. `../docs/mwmap-migration-2026.md`
   still says what's safe to port verbatim (MediaWiki-facing logic, merge
   algorithms) versus what must be re-homed (anything touching page identity,
   config shape, or storage — mwmap uses stable pageids and `mwmap.yaml`, not
   mwsync's title-derived keys and `refs/base`/`refs/upstream` files). It's
   editable in-repo now (e.g. root `tasks.org` task `t0004.4` depends on that), but
   people coexist on its current behavior — see the repo-root `CLAUDE.md` and
-  repo-root `docs/coexistence.md` before changing it, and don't rename or remove it
+  repo-root `../docs/coexistence.md` before changing it, and don't rename or remove it
   outside the `t0007` naming cutover.
 - Commit messages: concise, sentence-style summaries, no prefixes (e.g.
   "Clarify relationship between mwsync and mwmap"). Recent multi-model commits
@@ -188,7 +188,7 @@ init/remote/status path, and README.md for the full worked command list.
 ## Multi-LLM collaboration
 
 This repo is edited by several models (ChatGPT, Gemini, Claude). The shared work
-log is the repo-root `../docs/llm-log.org` — the former `mwmap/docs/llm-log.org`
+log is the repo-root `../docs/llm-log.org` — the former subtree log
 was merged into it on 2026-08-17. **After a substantive change, add your own
 one-line entry** in its Org format, ending with the area tag:
 

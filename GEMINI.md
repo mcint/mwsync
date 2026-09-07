@@ -81,6 +81,6 @@ An automated `pytest` suite is implemented under the `tests/` directory.
 
 ## Documentation References
 
-- `docs/architecture-mwsync.md`: Detailed runtime model and API logic.
+- `docs/legacy-architecture.md`: Detailed runtime model and API logic.
 - `CLAUDE.md`: Quick reference for commands and architecture.
 - `AGENTS.md`: Commit and coding style guidelines.

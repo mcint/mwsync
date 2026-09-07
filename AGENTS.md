@@ -10,8 +10,8 @@ replacement, currently developed under `mwmap/` on the `mwmap` branch.
 - `tasks.org`: the locked roadmap for the combined repository (was `mwmap/tasks.org`).
 - `ledecopy.py`: creates an mwsync-compatible Electowiki draft from an enwiki lede.
 - `catmgr.py`: fetches and inspects the target wiki category cache.
-- `docs/`: design notes and specs, including `architecture-mwsync.md`,
-  `legacy.md`, `ledecopy.md`, and `catmgr.md`.
+- `docs/`: design notes and specs, including `legacy-architecture.md`,
+  `legacy-cache-format.md`, `ledecopy.md`, and `catmgr.md`.
 - `docs/attic/`: superseded design documents kept as a record, not as
   guidance. See `docs/attic/README.md`.
 - `cruft/`: old exploratory documents that are not current mainline guidance.

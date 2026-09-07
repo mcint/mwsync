@@ -308,7 +308,7 @@ def parse_wikitext_preview(api_url: str, title: str, wikitext: str) -> dict[str,
 
 # ---------------------------------------------------------------------------
 # Write side (login / CSRF / edit), copied and adapted from legacy mwsync.py
-# (_mw_login / _mw_get_csrf_token / _mw_edit_page; see docs/legacy-code-copy.md).
+# (_mw_login / _mw_get_csrf_token / _mw_edit_page; see docs/mwmap-migration-2026.md).
 # Adaptations: api_base -> api_url; edit by stable pageid; transport failures
 # raise MediaWikiError and edit conflicts raise MediaWikiEditConflict.
 # ---------------------------------------------------------------------------

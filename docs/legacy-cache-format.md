@@ -1,6 +1,10 @@
-# Legacy mwsync.py Format
+# Legacy Flat Cache Format
 
-This document describes the current `mwsync.py` storage model before the planned revid-based cache redesign. It is intended to preserve enough detail to write old-to-new migration scripts later.
+This document records the obsolete flat-snapshot storage model, retained to
+support migration work. The supported legacy `mwsync.py` now uses the
+revision-based cache described in [Legacy architecture](legacy-architecture.md).
+The migration algorithms below are historical proposals; see
+[Migration](migrate.md) for supported recovery steps.
 
 ## Scope
 

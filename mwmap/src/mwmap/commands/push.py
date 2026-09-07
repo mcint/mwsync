@@ -8,7 +8,7 @@ then retry). On success the new revision is re-cached, `base_revid` advances, an
 the pending commit is cleared.
 
 The login/CSRF/edit primitives are copied from legacy mwsync.py (see
-docs/legacy-code-copy.md); credentials come from the environment, never config.
+docs/mwmap-migration-2026.md); credentials come from the environment, never config.
 
 Typical call stack:
   run_push() -> remote.login() once per remote -> sync.push_mapping() per page

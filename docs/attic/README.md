@@ -35,4 +35,4 @@ of the repository.
   `_cache/server--<Article_Key>.mw` snapshots to per-article directories
   with revid-named revision files. Mainline implements this, so it reads
   as a description of current behavior rather than a plan; the
-  authoritative account is `docs/architecture-mwsync.md`.
+  authoritative account is `docs/legacy-architecture.md`.

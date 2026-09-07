@@ -41,7 +41,7 @@ Adhere to these guidelines when working on `mwmap`:
 
 ### Contribution Guidelines
 - **Commits:** Use concise, sentence-style summaries (e.g., `Add initial mapping logic`). Recent commits append an attribution suffix (e.g., `(Gemini)` or `(Claude)`).
-- **Documentation:** Keep design notes in `docs/` and repository guidelines in `AGENTS.md` and `CLAUDE.md`.
+- **Documentation:** Keep design notes in `../docs/` and repository guidelines in `AGENTS.md` and `CLAUDE.md`.
 - **mwsync:** Do not edit the `mwsync` symlink.
 
 ## Key Directory Structure
@@ -53,7 +53,7 @@ Adhere to these guidelines when working on `mwmap`:
     - `commands/`: verb handlers.
     - `workspace.py`: workspace config/cache helpers.
     - `core/`: low-level MediaWiki, remote adapters, and text merge helpers.
-- `docs/`: Architectural design and testing policy documents.
+- `../docs/`: Architectural design and testing policy documents.
 - `tests/`: Behavioral specs and CLI milestone tests.
 - `mwmap.py`: Thin source-checkout CLI entry point.
 

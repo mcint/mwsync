@@ -90,7 +90,7 @@ def has_conflict_markers(text: str) -> bool:
     """Return whether `text` still contains unresolved merge conflict markers.
 
     Matches all three diff3 marker forms, mirroring legacy mwsync's predicate
-    (see docs/legacy-code-copy.md), not only the opening `<<<<<<< `.
+    (see docs/mwmap-migration-2026.md), not only the opening `<<<<<<< `.
     """
     return any(
         line.startswith(("<<<<<<< ", ">>>>>>> ")) or line == "======="

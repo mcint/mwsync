@@ -1,4 +1,4 @@
-# mwsync.py Architecture
+# Legacy mwsync.py Architecture
 
 `mwsync.py` is a single-file Python CLI for syncing individual MediaWiki articles with local `.mw` files. It is designed around a small amount of YAML state, a per-article flat-file revision cache, and direct MediaWiki API calls using the Python standard library.
 

@@ -2,7 +2,10 @@
 
 `migrate` brings a working directory and configuration forward to what current tools expect. It is the single command that carries *eventually disposable* compatibility code: everything reachable from `migrate` exists only to move existing workspaces forward, and is expected to be retired or deleted once no workspace needs it.
 
-Both legacy `mwsync.py` and the next-generation `mwmap.py` (and the future combined `mwsync`) implement this same contract. Confining working-tree and configuration mutations to `migrate` keeps normal subcommands clean and free of ad-hoc backward-compatibility shims.
+Both legacy `mwsync.py` and the next-generation `mwmap.py` use `migrate` for
+explicit schema and layout upgrades. The shared design below includes planned
+framework work; normal sync commands still perform their usual working-file
+and configuration writes.
 
 ## Architectural Principles
 
@@ -51,7 +54,7 @@ python3 mwsync.py migrate --yes          # auto-accept risky prompts
 ### Migration Classes
 
 #### Safe Migrations (Applied without prompting)
-Pure metadata additions that do not touch files on disk:
+Configuration metadata additions that do not alter working-file bodies:
 - Add `namespace`, `namespace_name`, and `dbkey` to non-main entries whose `title` resolves cleanly through the cached namespace map (see [namespaces.md](namespaces.md) — *Namespace Metadata Source*). Main-namespace pages may omit these fields; the resolver and `fsck` derive `namespace: 0` and `dbkey` from `title`.
 
 Printed output:
@@ -76,7 +79,7 @@ Anything other than `y`/`yes` (or non-TTY input without `--yes`) skips that entr
 
 ### Atomicity & Out of Scope
 - `mwsync.yaml` is updated atomically (via `_atomic_write` / `save_config`) only after all on-disk file and directory renames for that entry succeed. If a rename fails midway, `migrate` reports partial state and exits non-zero without saving config. Under `--dry-run` nothing is written.
-- **Out of scope:** `migrate` does **not** convert flat `_cache/server--<key>.mw` snapshots (from pre-history versions). The legacy snapshot detection in `fsck` stays "report and tell user to re-fetch", per [legacy.md](legacy.md).
+- **Out of scope:** `migrate` does **not** convert flat `_cache/server--<key>.mw` snapshots (from pre-history versions). The legacy snapshot detection in `fsck` stays "report and tell user to re-fetch", per [legacy-cache-format.md](legacy-cache-format.md).
 
 ### Exit Status
 - `0`: Every legacy entry needing migration was migrated, or nothing needed migration.
@@ -87,6 +90,11 @@ Anything other than `y`/`yes` (or non-TTY input without `--yes`) skips that entr
 ## Next-Generation Migration Framework (`mwmap migrate`)
 
 `mwmap migrate` brings an `mwmap` workspace forward to current next-generation conventions.
+
+**Implementation status:** the current command supports `PATH`, bare
+single-candidate migration, and `--all` for upgrading existing mappings.
+The detector package, legacy imports, `--dry-run`, and `--yes` described below
+are planned work. See [the roadmap](../tasks.org), tasks `t0003` and `t0004`.
 
 ### Command Surface
 
@@ -134,9 +142,12 @@ def apply(ctx, finding) -> None:
 - `ctx` carries workspace root, loaded config, and resolved flags.
 - `Finding` carries migration `ID`, human-readable description (used in `--dry-run` and prompts), and payload. Findings name a `local_path` where applicable so `migrate PATH` can filter them.
 - `KIND`: `required` (repairs existing `mwmap` state; contributes warnings to `mwmap fsck`) vs. `import` (optional onboarding from legacy state).
-- **Ordering Rule:** Every migration emits the current schema; migrations never write obsolete shapes. The runner re-runs `detect()` after a completed pass as a bug-check.
+- **Ordering Rule:** Every migration emits the current schema; migrations never write obsolete shapes. The runner re-runs detectors within the selected paths and migration kinds after a completed pass as a bug-check. Findings on unselected articles do not make that pass fail.
 - **No Applied-Migration Ledger:** `mwmap.yaml` records no migration IDs. State is self-describing.
 - **Advisory Breadcrumb:** An optional non-load-bearing `last_written_by: mwm/<version>` may be stamped into `mwmap.yaml`.
+
+`mwmap fsck` reports required schema repairs, but does not run optional import
+detectors or warn merely because a legacy article has not been imported.
 
 ### Next-Generation Catalog
 
@@ -148,8 +159,9 @@ Creates `mwmap` mappings directly from legacy `mwsync.yaml` and `_cache/<Article
 - **Detects:** An article in `mwsync.yaml` whose `local` file has no `page` mapping in `mwmap.yaml`.
 - **Applies:** Derives a mapping, reading the local path, title, and base revision from `mwsync.yaml`, revision sidecars, and `refs/base`.
 - **Page ID Resolution:** Because legacy state does not store MediaWiki `pageid`, resolves it from the base revision ID via API (falling back to title lookup). This network dependency classifies the migration as `risky`.
-- **Safety Constraints:** Never writes to `mwsync.yaml` or `_cache/`; never overwrites working files; requires clean legacy state without pending `commit.json` or `merge.json`.
-- **Prerequisites:** Requires legacy state to already be in current `mwsync` shape. If it encounters colon keys or missing namespace metadata, it stops and directs the user to run `mwsync.py migrate ARTICLE` first. Flat snapshots (`_cache/server--*.mw`) are refused; they must be removed and refetched first.
+- **Safety Constraints:** Never writes to `mwsync.yaml` or `_cache/`; never overwrites working files. Refuses either pending `commit.json` or `commit.mw`, and any `merge.json`. Finish or abandon the legacy operation before importing.
+- **Base Prerequisites:** Requires the local working file, an article-scoped clean `mwsync.py fsck ARTICLE` result, and a readable `refs/base` pointing into `history.jsonl` with its revision body present. `fsck` alone does not establish that all required state exists. Import records `refs/base`, never substitutes `refs/upstream`, and leaves `_mwmap/` unchanged for an article whose prerequisites fail. Ordinary uncommitted local edits may remain.
+- **Layout Prerequisites:** Requires legacy state to already be in current `mwsync` shape. If it encounters colon keys or missing namespace metadata, it stops and directs the user to run `mwsync.py migrate ARTICLE` first. A flat snapshot without per-article history is refused; preserve it separately if wanted, then remove it and fetch into the current cache. Fetch alone does not establish `refs/base`: reconcile the working file through the legacy workflow before retrying. The importer never infers a base from an unknown working body.
 
 ### Interim Manual Procedure
 Until `m20260827_import_legacy_mwsync` is deployed:
@@ -170,4 +182,3 @@ Until `m20260827_import_legacy_mwsync` is deployed:
 
 1. **Legacy Support Outlives Cutover:** Published legacy working directories of unknown age will continue to exist in the wild. Retaining `mwsync.py migrate` ensures those workspaces can always be brought forward.
 2. **Graceful Evolution of Future Formats:** As the unified tool continues to develop (e.g. potential state directory renames like `_mw/`, or hub-format adapter storage), `migrate` provides the standard, non-destructive mechanism to upgrade on-disk data formats gracefully.
-

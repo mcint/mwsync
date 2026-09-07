@@ -2,7 +2,7 @@
 
 Stages a pending edit for each changed working file (mirrors the legacy
 `mwsync.py commit`, adapted to pageid-keyed cache dirs; see
-docs/legacy-code-copy.md). `commit` records *what* to upload and the edit
+docs/mwmap-migration-2026.md). `commit` records *what* to upload and the edit
 summary; `push` later submits it. This is the Git-like split the user wanted:
 edit -> commit -> push, rather than pushing the working tree directly.
 

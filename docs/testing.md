@@ -3,16 +3,30 @@
 This repository has a legacy suite under `tests/` and next-generation
 specifications under `mwmap/tests/`.
 
+## Working Policy
+
+Do not write tests concurrently with implementation unless explicitly requested.
+If existing tests are missing, incomplete, or insufficient for a safe change,
+stop and ask before editing. This matters especially for synchronization,
+merging, page identity, and MediaWiki revision state. The same policy appears in
+the repository's `AGENTS.md` for agents entering through the source tree.
+
+Name files `test_<feature>.py` and name tests by observable behavior, such as
+`test_merge_preserves_page_identity` or `test_push_refuses_stale_revision`.
+Every new test must begin with a comment under 500 characters describing what
+it hopes to accomplish.
+
 ## Testing Strategy and Tools
 
 To keep the repository lightweight and aligned with standard Python workflows, the test suite will use:
 
 - **pytest**: The primary test runner and framework.
 - **unittest.mock**: Standard library mocking framework to mock network requests and system commands without external dependencies.
-- **tmp_path (built-in fixture)**: To isolate the filesystem. Every test that reads/writes `mwsync.yaml` or `_cache/` must run in a clean, temporary directory.
+- **tmp_path (built-in fixture)**: To isolate the filesystem. Every test that reads/writes `mwsync.yaml`, `_cache/`, `_mwmap/`, or working files must run in a clean, temporary directory.
+- **PyYAML**: Inspect configuration, including `_mwmap/mwmap.yaml`, in filesystem and CLI tests.
 
 ### Isolation Rules
-1. **No Live Network Requests**: All tests must mock the MediaWiki Action API.
+1. **No Live Network Requests**: The fast suite must mock the MediaWiki Action API. Live integration tests must be separate and explicitly invoked.
 2. **No Side Effects**: Tests must not read or modify the active workspace files. Use `tmp_path` and patch the working directory references if needed, or change the current working directory during the test execution.
 
 ### Layout and Invocation
@@ -30,6 +44,11 @@ CI enforces the legacy suite, the 38 currently passing next-generation tests,
 and Ruff lint. It also runs the 11 `t0002` specifications as a visible
 non-blocking step. Bare `pytest` remains intentionally red until those features
 are implemented.
+
+The combined baseline verified on 2026-09-06 is 51 passing tests and 11 expected
+`t0002` failures: ten in `mwmap/tests/test_multi_upstream.py` and
+`test_create_page_uses_title_and_createonly` in `mwmap/tests/test_mediawiki.py`.
+Report those failures separately from any new regressions.
 
 A `pytest.ini` at the repo root is **required**, not optional:
 
@@ -57,6 +76,19 @@ If you explicitly collect the whole tree (for example `pytest .`) you opt out of
 ---
 
 ## Mocking Techniques
+
+### Next-Generation Tests
+
+`mwmap/tests/` includes subprocess CLI tests and in-process unit tests.
+`mwmap/tests/conftest.py` adds `mwmap/src/` to `sys.path` for direct package
+imports. Tests in `test_mediawiki.py` replace `urlopen` with canned JSON;
+`test_workspace.py` and `test_fsck.py` cover local state without network calls.
+Prefer canned API responses when testing MediaWiki behavior, and keep pure
+mapping and merge tests offline.
+
+Live `clone` end-to-end tests belong in a separately invoked integration group.
+Mocked `clone` coverage can stay in the fast suite. Document any integration
+fixtures that require credentials, local notebooks, or external services.
 
 ### Filesystem Isolation with `tmp_path`
 
@@ -100,7 +132,7 @@ def test_fetch_mocked(mock_fetch):
 
 ---
 
-## Minimal First-Pass Test List
+## Legacy First-Pass Test Plan
 
 > **Status:** One of the `mwsync.py` tests below (`test_parse_article_name`) is
 > implemented in `tests/test_mwsync.py`. The other tests remain a plan to build
@@ -170,9 +202,18 @@ actually guarded versus what merely looks covered.
 - **`tests/test_mwsync.py`** — one first-pass test for `mwsync.py`:
   1. `test_parse_article_name` — verifies that the article name parser strips suffixes, normalizes spaces/underscores, and raises `SystemExit` on empty/whitespace inputs.
 
+- **`tests/test_rcmgr.py` additions** — structured log output, editor summaries,
+  and page summaries bring the file to nine tests.
+- **`tests/test_status_info.py`** — three tests cover revision provenance,
+  modified working-file status, and pending-commit base reporting.
+- **`mwmap/tests/`** — covers CLI setup, MediaWiki responses, cache layout,
+  `fsck`, text merging, fetch/merge/pull lifecycle, commit/push behavior, and
+  per-article migration. The multi-upstream specifications remain the known
+  failing baseline described above.
+
 ### Where coverage is lacking
 
-**`rcmgr.py` (partial).** The six tests assert observable results, not the full
+**`rcmgr.py` (partial).** The tests assert observable results, not the full
 behavior surface. Not yet covered:
 
 - `fetch --dry-run` output.
@@ -190,7 +231,7 @@ behavior surface. Not yet covered:
   and the positional article filter that resolves through `wiki.articles`.
 - Log entry comment fallback to `logaction`.
 
-**`mwsync.py` (partial).** The first planned test (`test_parse_article_name`) is implemented in `tests/test_mwsync.py`. The other planned tests and the remaining sync operations (`merge`, `commit`, `push`, `restore`, `diff`, `log`, `show`, `status`, `fsck`) are still unguarded.
+**`mwsync.py` (partial).** The first planned test (`test_parse_article_name`) is implemented in `tests/test_mwsync.py`; `tests/test_status_info.py` adds status and info coverage. The other planned tests and the remaining sync operations (`merge`, `commit`, `push`, `restore`, `diff`, `log`, `show`, `fsck`) are still unguarded.
 Highest-value targets beyond the planned four: `merge` (clean, fast-forward, and
 conflict paths), `commit`/`push` base-revid handling, and revision-expression
 resolution (`@upstream`, `@upstream^`, `@<revid>`).

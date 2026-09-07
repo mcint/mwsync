@@ -36,7 +36,9 @@ When Python packaging is introduced, document the exact commands here before rel
 
 ## Coding Style & Naming Conventions
 
-No formatter or linter is configured yet. Prefer clear module names, small command modules, and explicit names that match CLI verbs, such as `commands/init.py`, `commands/status.py`, or `commands/clone.py`. Give each function a brief docstring and add short call-stack notes where a module coordinates several layers.
+The root Ruff lint baseline applies here; formatting is selected but not yet
+enforced. See `../docs/testing.md` for shared verification and test policy.
+Prefer clear module names, small command modules, and explicit names that match CLI verbs, such as `commands/init.py`, `commands/status.py`, or `commands/clone.py`. Give each function a brief docstring and add short call-stack notes where a module coordinates several layers.
 
 Use Markdown headings consistently in design documents. Keep prose direct and mark speculative architecture as tentative.
 

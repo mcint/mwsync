@@ -1,4 +1,4 @@
-# mwsync.py fsck
+# Legacy mwsync.py fsck
 
 `mwsync.py fsck` checks that the on-disk state of an mwsync working
 directory is internally consistent. It is patterned loosely on `git fsck`:
@@ -48,7 +48,7 @@ reports:
 This is the same condition that aborts most other commands via
 `_check_legacy_cache`. Today fsck only reports it — there is no migration
 path in the tool; users are told to delete the snapshot and re-fetch (or
-run an external migration tool). See [legacy.md](legacy.md) for the older
+run an external migration tool). See [legacy-cache-format.md](legacy-cache-format.md) for the older
 format.
 
 ### History ledger (`_cache/<key>/history.jsonl`)
@@ -167,7 +167,7 @@ The existing `legacy cache detected: _cache/server--<key>.mw` report is
 unchanged. `mwsync.py migrate` does not attempt to convert these
 snapshots to the per-article cache layout (no history, no refs, no
 per-revision metadata to reconstruct from); the message continues to
-ask the user to delete and re-fetch. See [legacy.md](legacy.md).
+ask the user to delete and re-fetch. See [legacy-cache-format.md](legacy-cache-format.md).
 
 ### Relationship to strict resolution
 

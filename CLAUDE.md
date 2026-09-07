@@ -11,7 +11,7 @@ This repository holds two generations of the same tool, both usable today:
 
 `mwmap` was always meant as "mwsync next generation", and this branch is now the development authority for both sides — no new implementation commits belong in the standalone pre-merge checkout. `tasks.org` at the repo root is the shared locked roadmap (task IDs locked 2026-08-13; it moved up out of `mwmap/` on 2026-08-17, so older references to `mwmap/tasks.org` mean this file). The naming cutover, where the next-generation tool takes over the `mwsync` name, is task `t0007`; until then legacy commands and state formats stay supported.
 
-The merge is still in progress. `docs/` absorbed the `mwmap` design documents on 2026-08-27 (`tasks.org` task `t0012`), leaving `mwmap/docs/` holding only `preview.md` and `testing.md` until `t0012.3` and `t0012.4` resolve their name collisions with the root copies. `tests/` and `mwmap/tests/` and the per-level `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` files are still parallel trees; consolidating those is `t0001.10`, not done. Don't cross-wire them ad hoc.
+The documentation merge is complete: both generations use root `docs/` (see `docs/README.md`). `tests/` and `mwmap/tests/` and the per-level `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` files are still parallel trees; consolidating those remains `t0001.10`.
 
 Both tools can edit the same `.mw` working files but keep independent sync state (`mwsync.yaml` + `_cache/` versus `_mwmap/mwmap.yaml` + `_mwmap/cache/`). Neither may silently rewrite the other's config or cache. Read `docs/coexistence.md` before switching tools on a shared file.
 
@@ -56,7 +56,7 @@ Push requires `MWSYNC_MW_USER` and `MWSYNC_MW_PASSWORD` (MediaWiki bot credentia
 
 ### Architecture
 
-Read `docs/architecture-mwsync.md` first — it is current and covers the runtime model in detail. `docs/attic/roadmap.md` describes the cache redesign that mainline now implements, and is retained as history rather than guidance (see `docs/attic/README.md`); `docs/legacy.md` describes the older `_cache/server--<Article_Key>.mw` snapshot format that is no longer read as normal state. `docs/fsck.md` and `docs/migrate.md` specify the detect/fix split between those two subcommands.
+Read `docs/legacy-architecture.md` first — it is current and covers the runtime model in detail. `docs/attic/roadmap.md` describes the cache redesign that mainline now implements, and is retained as history rather than guidance (see `docs/attic/README.md`); `docs/legacy-cache-format.md` describes the older `_cache/server--<Article_Key>.mw` snapshot format that is no longer read as normal state. `docs/legacy-fsck.md` and `docs/migrate.md` specify the detect/fix split between those two subcommands.
 
 Things that aren't obvious from one file alone:
 
@@ -65,12 +65,12 @@ Things that aren't obvious from one file alone:
 - **Fetch never touches the local working file.** `fetch` writes cache + `refs/upstream` only. `merge` is the sole code path that rewrites `<Article_Key>.mw`. `commit` snapshots the local file as a pending edit. `push` publishes that pending snapshot and re-fetches after a successful edit to resync `refs/upstream` and `refs/base`.
 - **Depth is metadata-only by default.** `fetch --depth N` records metadata for N revisions but only guarantees the latest body. Use `--with-bodies` to actually download them. `show`/`diff`/`checkout` will fetch a missing single body on demand by revid.
 - **Revision expressions.** `Article@upstream`, `Article@upstream^`, `Article@upstream~5`, `Article@<revid>` resolve via `history.jsonl` + refs. `Article.mw` refers to the local working file. These are parsed in `_resolve_revision_arg()`.
-- **MediaWiki Action API, not REST.** All API calls go through `w/api.php` with `action=query|login|edit`. Do not introduce REST endpoints (`/w/rest.php/...`) without a deliberate reason — the Action API choice is documented in `docs/architecture-mwsync.md`.
+- **MediaWiki Action API, not REST.** All API calls go through `w/api.php` with `action=query|login|edit`. Do not introduce REST endpoints (`/w/rest.php/...`) without a deliberate reason — the Action API choice is documented in `docs/legacy-architecture.md`.
 - **CLI-style error handling.** Config helpers (`load_config`, `save_config`, `get_api_base`) and many resolvers print to stderr and `sys.exit(1)` on failure rather than raising. Treat them as terminal, not library APIs.
 - **Atomic writes.** All cache + config writes go through `_atomic_write()` / temp-file + `os.replace()`. Preserve this when adding new write paths.
 - **Legacy boundary.** If `_cache/server--<Article_Key>.mw` exists without the new layout, code stops with a migration message (`_check_legacy_cache`). Do not add code that reads the legacy snapshot as normal state.
 
-Note that `mwmap/` reimplements this model rather than sharing it: stable MediaWiki pageids instead of title-derived article keys, `_mwmap/mwmap.yaml` mappings instead of `refs/` files. Some MediaWiki-facing logic was copied across deliberately — `docs/legacy-code-copy.md` records what and why.
+Note that `mwmap/` reimplements this model rather than sharing it: stable MediaWiki pageids instead of title-derived article keys, `_mwmap/mwmap.yaml` mappings instead of `refs/` files. Some MediaWiki-facing logic was copied across deliberately — `docs/mwmap-migration-2026.md` records what and why.
 
 ## ledecopy.py
 
@@ -108,4 +108,4 @@ These are read-only against the wiki — none of them edit pages. `tests/test_rc
 
 For root-side changes, at minimum run `python3 -m py_compile mwsync.py ledecopy.py`, the affected test file, and exercise the affected subcommand, ideally with `--dry-run` where supported and in a temp directory rather than a live working copy.
 
-Session activity is logged in `docs/llm-log.org` — one dated line per substantive change, appended under `* LLM log`, ending with an area tag (`:mwsync:`, `:mwmap:`, or `:repo:`). It covers both trees: the separate `mwmap/docs/llm-log.org` was merged into it on 2026-08-17. `docs/llm-summary.org` is a different thing — a periodic current-state assessment of the next-generation implementation — and moved up out of `mwmap/docs/` on 2026-08-27.
+Session activity is logged in `docs/llm-log.org` — one dated line per substantive change, appended under `* LLM log`, ending with an area tag (`:mwsync:`, `:mwmap:`, or `:repo:`). It covers both generations. `docs/llm-summary.org` holds periodic current-state assessments; its entries are updated in place when requested.

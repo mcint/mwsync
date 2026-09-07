@@ -245,7 +245,7 @@ is *migration* of legacy entries, not permanent compatibility shims.
 The work is split across two commands so the diagnostic stays safe and
 the destructive one is explicit:
 
-- [`fsck`](fsck.md) detects legacy entries — missing
+- [`fsck`](legacy-fsck.md) detects legacy entries — missing
   namespace metadata on non-main entries, colon-bearing keys (e.g.
   `Talk:Software`), and flat `local` paths for non-main-namespace pages —
   alongside its existing cache integrity checks. It does not fix them.

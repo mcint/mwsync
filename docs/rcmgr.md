@@ -77,7 +77,7 @@ window — and nothing more.
 
 Use a dedicated, underscore-prefixed wiki-level cache directory, consistent with
 the `_cache/_categories/` / `_cache/_titles/` convention in
-`docs/architecture-mwsync.md`:
+`docs/legacy-architecture.md`:
 
 ```text
 _cache/_recent_changes/

@@ -20,6 +20,9 @@ to pushing changes back through the MediaWiki API.
 Contributions are welcome; see [CONTRIBUTORS](CONTRIBUTORS) and
 [docs/contributor-guide.md](docs/contributor-guide.md) for more.
 
+See the [documentation guide](docs/README.md) for both implementations,
+migration, coexistence, and testing instructions.
+
 ## Next-generation implementation
 
 The `mwmap/` subtree contains the complete history of the next-generation

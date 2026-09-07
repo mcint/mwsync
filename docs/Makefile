@@ -7,9 +7,9 @@ HTML_FILES := $(patsubst %.md,html/%.html,$(MD_FILES))
 
 all: $(HTML_FILES)
 
-html/%.html: %.md
+html/%.html: %.md html-links.lua Makefile
 	@mkdir -p html
-	pandoc -s -f markdown -t html -o $@ $<
+	pandoc -s -f markdown -t html --lua-filter=html-links.lua -o $@ $<
 
 clean:
 	rm -rf html

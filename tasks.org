@@ -92,7 +92,7 @@ Keep links and contributor instructions clear until =mwmap.py= eventually
 replaces =mwsync.py=.
 
 *** TODO [#A] t0001.10 Consolidate the duplicated documentation and test trees
-Why: the import left parallel trees — =docs/= and =mwmap/docs/=, =tests/= and
+Why: the import left parallel documentation trees, =tests/= and
 =mwmap/tests/=, and per-level =AGENTS.md=, =CLAUDE.md=, and =GEMINI.md= files —
 so a reader must know which generation a file describes before trusting it.
 Done: one documentation set and one test tree, each saying which implementation
@@ -100,10 +100,11 @@ it covers, with no stale cross-references or contradictory conventions.  Merge
 by reconciling, not by deleting the older tool's still-accurate description of
 itself.  Test consolidation must preserve the intentional t0002 failing
 specifications and keep =.github/workflows/checks.yml= able to separate them
-from real regressions.  The documentation half is planned in detail as t0012;
+from real regressions.  The documentation half is tracked in detail as t0012;
 this task retains the =tests/= trees and the per-level agent files, and tracks
-overall completion.  Underway: the two LLM logs became =docs/llm-log.org= on
-2026-08-17, and =docs/= absorbed the mwmap design documents on 2026-08-27.
+overall completion. The shared log and summaries now live at =docs/llm-log.org=
+and =docs/llm-summary.org=. Documentation consolidation does not require removing
+source-scoped agent instructions.
 
 ** TODO [#A] t0002 Complete the first two-MediaWiki page-mirroring workflow  :multi_upstream:mediawiki:
 Make =California.mw= pushable to both Electowiki and the local Crostini wiki
@@ -429,65 +430,52 @@ Only =rcmgr.py= has a suite (=tests/test_rcmgr.py=).  Add offline coverage for
 whichever tools survive t0011.2 before their configuration or cache model
 moves.
 
-** TODO [#A] t0012 Merge =docs/= and =mwmap/docs/= into one documentation set  :docs:repository:
-The import left 22 documents at =docs/= and 11 under =mwmap/docs/=, so the path
-=docs/X.md= means a different file depending on which agent file, source
-comment, or design document a reader found it in.  Resolve that ambiguity by
-dissolving =mwmap/docs/= into =docs/=.
+** DONE [#A] t0012 Consolidate documentation at the repository root  :docs:repository:
+Both implementations use =docs/=, with =docs/README.md= as the reading guide.
+The imported subtree no longer keeps a separate documentation directory.
+Documents specific to the established implementation use =legacy-= prefixes;
+shared guides identify both implementations explicitly.
 
-The merge is mostly a union: only =preview.md= and =testing.md= collide by
-name, and only three links cross the two trees.  Disambiguate by prefixing the
-outgoing implementation's documents with =legacy-=, not by tagging files with a
-tool name.  A tool-name suffix or subdirectory inverts its meaning at the t0007
-cutover, when the next-generation implementation takes the =mwsync= name;
-=legacy-= stays true afterward and is renamed only once.
-
-Premise to confirm before starting: =mwmap/docs/= dissolves completely rather
-than retaining implementation-internal documents.  Keeping one or two files
-there preserves the ambiguity this task exists to remove, and the decision also
-governs whether =mwmap/AGENTS.md= and =mwmap/CLAUDE.md= survive under t0001.10.
+Preserve Gemini's unified =docs/migrate.md= and renamed
+=docs/mwmap-migration-2026.md=. The shared migration guide replaces the earlier
+plan to create a separate =legacy-migrate.md=. The summary file lives at
+=docs/llm-summary.org=. Source-scoped agent files and test-tree consolidation
+remain t0001.10. Finish this task before closing t0001.10.
 
 *** DONE [#A] t0012.1 Move the superseded design notes to =docs/attic/=
-Why: =docs/mwsync-ng.md=, =mwsync-ng-CHATGPT.md=, =mwsync-ng-CLAUDE.md=, and
-=roadmap.md= are June 2026 design explorations overtaken by the actual import,
-and =mwsync-ng-CLAUDE.md= still describes =mwmap= as a sibling repository
-reached through a symlink.  =mwsync-ng-GEMINI.md= is a second copy of the
-superseded =mwmap/docs/migration.md= draft, 22 diff lines apart.  Done: those
-five documents live under =docs/attic/=, out of the live set but not deleted,
-and nothing in the live set links into them without saying they are historical.
+The five June design documents are retained in =docs/attic/=, with an index
+explaining their historical status. Live references identify them as history,
+and the archived proposals retain their original text.
 
 *** DONE [#A] t0012.2 Move the non-colliding mwmap documents to =docs/=
-Done: =architecture.md=, =migration.md=, =multi-upstream.md=, =hub-format.md=,
-=git-mapping.md=, =legacy-code-copy.md=, =repository-merge.md=, and the pandoc
-=Makefile= move to =docs/= under their existing names.  Update the four source
-comments under =mwmap/src/= that cite =docs/legacy-code-copy.md= relative to
-=mwmap/=; they become wrong the moment the file moves.  Decide
-=mwmap/docs/llm-summary.org= here: moving it contradicts the sentence in root
-=CLAUDE.md= saying it stays where it is, and leaving it strands a one-file
-directory.
+Architecture, multi-upstream, hub-format, Git command mapping, repository import,
+the Pandoc Makefile, and LLM summaries now live in =docs/=. Subsequent edits
+merged the migration specification into =migrate.md= and renamed the code-copy
+review =mwmap-migration-2026.md=. Source comments and reader-facing references
+use those final names.
 
-*** TODO [#A] t0012.3 Rename the legacy implementation's documents
-Done: =architecture-mwsync.md=, =fsck.md=, =migrate.md=, and =preview.md=
-become =legacy-architecture.md=, =legacy-fsck.md=, =legacy-migrate.md=, and
-=legacy-preview.md=, which also resolves the =preview.md= collision; =legacy.md=
-becomes =legacy-cache-format.md= so it is no longer confusable with
-=legacy-code-copy.md=.  Fix the eleven intra-tree relative links.  Companion
-tool specifications (=catmgr.md=, =rcmgr.md=, =ledecopy.md=, =list-cache.md=,
-=bulk-category.md=) keep their names; their fate is t0011, not this task.
+*** DONE [#A] t0012.3 Rename the legacy implementation's documents
+The established implementation's guides are =legacy-architecture.md=,
+=legacy-fsck.md=, and =legacy-preview.md=. The obsolete snapshot format is
+=legacy-cache-format.md=, explicitly distinguished from the supported legacy
+revision cache. The next-generation preview guide is =preview.md=, and
+=migrate.md= retains separate sections for both generations.
+Companion-tool specifications keep their names; their fate is t0011.
 
-*** TODO [#A] t0012.4 Merge the two testing documents
-Why: =mwmap/docs/testing.md= looks disposable beside the larger root
-=docs/testing.md= and is not.  It alone carries the policy against writing
-tests concurrently with implementation, the behavior-named test convention, the
-sub-500-character test comment rule, and the requirement that =clone= stay out
-of the offline suite in favor of canned =urlopen= responses.  Done: that unique
-material is folded into =docs/testing.md= before the file is removed, and
-=tests/test_rcmgr.py=, which cites the document, still points at it.  Consider
-whether the agent-facing working policy belongs in =AGENTS.md= instead.
+*** DONE [#A] t0012.4 Merge the two testing documents
+=docs/testing.md= now covers both suites and preserves the explicit permission
+policy for concurrent test writing, behavior-based naming, sub-500-character
+test comments, and offline MediaWiki mocks. Live integration tests remain
+separate; mocked clone coverage is allowed in the fast suite. The duplicated
+testing document is removed, and =tests/test_rcmgr.py= still cites the shared
+guide. =AGENTS.md= retains the same working policy for agent entry points.
 
-*** TODO [#A] t0012.5 Repoint every reference at the single documentation set
-Done: the twenty-seven documentation references in =CLAUDE.md=, =AGENTS.md=,
-=mwmap/CLAUDE.md=, =mwmap/AGENTS.md=, =README.md=, and this file name real
-paths, =grep -rn "mwmap/docs/"= returns nothing outside =docs/attic/= and the
-historical log, every relative link resolves, =make -C docs= builds, and the
-combined test baseline is unchanged.
+*** DONE [#A] t0012.5 Repoint every reference at the single documentation set
+References in both READMEs, agent guides, source comments, and this roadmap use
+the final root documentation paths. The obsolete-path audit is clean outside
+historical records and archived proposals. The Pandoc build now adjusts links
+for =docs/html/=, including links to source files outside the rendered set.
+Verified 2026-09-06: 63 source links across 32 live Markdown documents and 470
+links/fragments across 24 rendered pages resolve. =make -C docs=, Ruff, syntax,
+and CLI-help checks pass. Combined pytest remains 51 passed and the same 11
+expected t0002 failures. Task IDs and historical log entries are preserved.
