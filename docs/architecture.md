@@ -187,6 +187,21 @@ load-bearing config version number, moves upstream identity and `base_revid`
 under per-mapping `upstreams:` entries, and keeps `remotes:` global and the
 cache keyed by `<remote>/pages/<pageid>/`.
 
+### Mapping Access During Transition
+
+`workspace.iter_page_mappings(config, local_path)` selects page mappings.
+`workspace.iter_mapping_upstreams(mapping)` then returns `(name, record)` pairs
+for either schema. The legacy record is the original mapping; records in the
+new schema are the original nested upstream dictionaries. Editing a returned
+record changes the loaded config, and `save_workspace_config` persists it
+without changing its schema. Reads insert no defaults or migration fields.
+
+Malformed upstream containers, names, or record types raise `ValueError` with
+the local path for context. A present but invalid `upstreams` field never falls
+back to legacy fields. Commands remain responsible for validating remote and
+revision data and selecting a primary or explicit upstream; their adoption of
+this access layer is tracked in `t0002.2` through `t0002.4`.
+
 ## Source Layout
 
 The implementation now uses a small package layout while keeping root-level

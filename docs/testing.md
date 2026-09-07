@@ -40,15 +40,19 @@ pytest -q                                  # combined, intentionally red in t000
 ```
 
 Install test and lint dependencies with `pip install -r requirements-dev.txt`.
-CI enforces the legacy suite, the 38 currently passing next-generation tests,
+CI enforces the legacy suite, the 49 currently passing next-generation tests,
 and Ruff lint. It also runs the 11 `t0002` specifications as a visible
 non-blocking step. Bare `pytest` remains intentionally red until those features
 are implemented.
 
-The combined baseline verified on 2026-09-06 is 51 passing tests and 11 expected
+The combined baseline verified on 2026-09-06 is 62 passing tests and 11 expected
 `t0002` failures: ten in `mwmap/tests/test_multi_upstream.py` and
 `test_create_page_uses_title_and_createonly` in `mwmap/tests/test_mediawiki.py`.
 Report those failures separately from any new regressions.
+
+The 11 cases in `mwmap/tests/test_mapping_access.py` now pass: they cover
+schema-preserving reads and updates, independent upstream state, missing-page
+identities, and malformed upstream containers/records for `t0002.1`.
 
 A `pytest.ini` at the repo root is **required**, not optional:
 

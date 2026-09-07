@@ -424,6 +424,35 @@ def iter_page_mappings(
     return mappings
 
 
+def iter_mapping_upstreams(
+    mapping: dict[str, Any],
+) -> list[tuple[str, dict[str, Any]]]:
+    """Return named, mutable upstream records without changing mapping shape.
+
+    Legacy records are the mapping itself; multi-upstream records are its nested
+    dictionaries. Callers edit those records, then explicitly save the config.
+    Raises ValueError for malformed upstream containers, names, or records;
+    revision and remote validation belongs to the consuming command.
+    """
+    label = mapping.get("local_path", "<unknown path>")
+    if "upstreams" not in mapping:
+        remote = mapping.get("remote")
+        if not isinstance(remote, str) or not remote.strip():
+            raise ValueError(f"{label}: legacy upstream needs a remote name")
+        return [(remote, mapping)]
+
+    # Presence selects the schema, even when the container is invalid or empty.
+    upstreams = mapping["upstreams"]
+    if not isinstance(upstreams, dict) or not upstreams:
+        raise ValueError(f"{label}: upstreams must be a non-empty mapping")
+    for name, record in upstreams.items():
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"{label}: invalid upstream name: {name!r}")
+        if not isinstance(record, dict):
+            raise ValueError(f"{label}: upstream {name!r} must be a mapping")
+    return list(upstreams.items())
+
+
 def write_hist_entry(page_dir: Path, fetched: dict[str, Any]) -> None:
     """Merge one revision record into a chronological `history.jsonl`."""
     history_path = page_dir / "history.jsonl"

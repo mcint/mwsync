@@ -151,3 +151,4 @@ adopted by Gemini on 2026-06-11.
 ** Gemini [2026-09-06 Sun 18:41 PDT]: add subcommand parity and status matrix to docs/mwmap-migration-2026.md. :docs:
 ** Codex [2026-09-06 Sun 19:57 PDT]: Complete t0012: unify docs, preserve test policy, and verify source and HTML links. :repo:
 ** Codex [2026-09-06 Sun 20:36 PDT]: Add 11 failing mapping-access cases for t0002.1; combined baseline: 51 pass, 22 fail. :mwmap:
+** Codex [2026-09-06 Sun 21:37 PDT]: Complete t0002.1 mapping access; 11 new cases pass, with 11 existing failures remaining. :mwmap:

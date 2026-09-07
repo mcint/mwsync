@@ -110,11 +110,16 @@ source-scoped agent instructions.
 Make =California.mw= pushable to both Electowiki and the local Crostini wiki
 without losing independent revision state for either upstream.
 
-*** TODO [#A] t0002.1 Add one dual-schema mapping and upstream access layer
+*** DONE [#A] t0002.1 Add one dual-schema mapping and upstream access layer
 Why: commands currently read legacy =remote=, =pageid=, and =base_revid= fields
 directly.  Done: provide small shared helpers that expose legacy mappings as one
 upstream and multi-upstream mappings as several mutable upstream records,
 without silently rewriting configuration.
+Implemented =workspace.iter_mapping_upstreams= alongside =iter_page_mappings=.
+It exposes original mutable records, validates container/record types and names,
+and preserves schema until an explicit migration. Verified 2026-09-06: all 11
+access-layer cases pass; combined baseline is 62 passed and 11 expected failures.
+Command adoption follows in t0002.2 through t0002.4.
 
 *** TODO [#A] t0002.2 Add per-article and per-upstream command selection
 Done: support =status [PATH]=, =fetch [PATH] [--upstream NAME]=,
