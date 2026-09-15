@@ -7,8 +7,9 @@
 This is the roadmap for the whole combined repository: the established
 root-level =mwsync.py= toolchain (with =ledecopy.py=, =catmgr.py=, =rcmgr.py=,
 and =wikimgr.py=), the next-generation implementation under =mwmap/=, and the
-transition from the first to the second.  Development happens on the =mwmap=
-branch until t0001.8 merges it to =main=.
+transition from the first to the second.  Development happened on the =mwmap=
+branch until t0001.8 merged it to =main=, which is now the development
+authority.
 
 The file lived at =mwmap/tasks.org= until 2026-08-17; references to that path
 elsewhere in the repository mean this file.  Task text was written while
@@ -80,10 +81,25 @@ Document which command owns =mwsync.yaml= and =_cache/= versus =_mwmap/=, while
 both continue sharing working files.  Port behavior incrementally; do not rename
 or remove =mwsync.py= merely because the repositories have been combined.
 
-*** TODO [#A] t0001.8 Verify the combined branch before merging to =main=
+*** DONE [#A] t0001.8 Verify the combined branch before merging to =main=
 Run both test suites, repeat the California coexistence workflow, inspect the
 combined history, and verify fresh-clone setup.  Merge the =mwmap= branch into
 =mwsync/main= only after Rob agrees the repository merge is successful.
+The =mwmap= branch reached =main= as a fast-forward before this verification
+ran, so the checks below were performed at =04220cb= afterward rather than as a
+gate.  All four pass: 13 legacy and 120 next-generation tests (133 from the
+root) with =ruff= clean and both =--help= entry points working; =d606b5c= and
+=7a52ade= are still ancestors of =HEAD= and both root commits are reachable, so
+neither history was flattened; a fresh =git clone= passes every documented check
+with no local-only symlinks present; and an offline California coexistence run
+over one working file tracked by both tools left each tool's durable state and
+cache byte-identical across the other tool's reads, =commit=, =merge=, and
+working-file edit, with each base revision unchanged.  Details are recorded in
+=docs/repository-merge.md=; the live-wiki repeat remains t0002.13.
+Caveat: =github/main= and =github/mwmap= both still point at =4548024=, where
+=test_one_commit_can_push_to_each_tracked_upstream= and
+=test_push_creates_not_created_upstream_by_title= fail; =04220cb= fixes them and
+is unpushed.
 
 *** DONE [#B] t0001.9 Decide the standalone mwmap repository's later status
 After the combined branch lands, decide whether the standalone =mwmap=

@@ -67,4 +67,27 @@ ancestry and omitted-commit checks passed, and the branch was published as
 The standalone source is retained as a clean archival checkout at
 `/home/robla/src/mwmap2`. `/home/robla/src/mwmap` is now a compatibility
 symlink to the imported subtree. New development belongs on the combined
-repository's `mwmap` branch; the archive is not a second writable authority.
+repository's `main` branch; the archive is not a second writable authority.
+
+## Merge to `main`
+
+The `mwmap` branch reached `main` as a fast-forward, so the combined history is
+linear and both root commits remain reachable. The `t0001.8` verification below
+was run afterward rather than as a gate before it.
+
+## t0001.8 Verification
+
+Re-run on 2026-09-15 at `04220cb`:
+
+- Both suites pass: 13 legacy, 120 next-generation, 133 from the root.
+- `git merge-base --is-ancestor` succeeds for both recorded source tips,
+  `d606b5c` and `7a52ade`, and `8c0e93b` still lists them as its parents.
+- Two root commits remain reachable, so neither history was flattened.
+- A fresh `git clone` of the combined repository passes `pytest -q`,
+  `ruff check --no-cache .`, `python3 -m py_compile`, and both `--help` entry
+  points with no local-only symlinks present.
+- The California coexistence workflow runs offline against one working file
+  tracked by both tools: legacy reads, an edit, and `commit` leave `_mwmap/`
+  byte-identical; `mwmap` reads, `commit`, and `merge` leave `mwsync.yaml` and
+  `_cache/` byte-identical; and each tool keeps its own base revision
+  throughout. A live-wiki repeat remains `t0002.13`.

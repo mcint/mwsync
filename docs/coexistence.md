@@ -1,6 +1,6 @@
 # Coexistence During Replacement
 
-The `mwmap` branch contains two usable implementations while the imported
+This repository contains two usable implementations while the imported
 next-generation CLI approaches parity with `mwsync.py`. They may operate on the
 same `.mw` working files, but they do not share synchronization state.
 
@@ -38,8 +38,8 @@ care; see `tasks.org` tasks `t0003.4` and `t0004`.
 
 ## Source Authority
 
-Development continues in this repository on the `mwmap` branch. The former
-standalone checkout is retained only as an import-history reference; new
-implementation commits belong in the combined repository. The legacy
-`mwsync.py` executable and state remain supported until the explicit naming
-cutover in `t0007`.
+Development continues on `main` in this repository, which absorbed the `mwmap`
+branch under `t0001.8`. The former standalone checkout is retained only as an
+import-history reference; new implementation commits belong in the combined
+repository. The legacy `mwsync.py` executable and state remain supported until
+the explicit naming cutover in `t0007`.
