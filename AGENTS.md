@@ -113,12 +113,14 @@ cuts over command names. The locked roadmap is `tasks.org` at the repository
 root.
 
 ## Commit & Pull Request Guidelines
-Use short, imperative commit subjects, optionally with context after a dash, for
-example:
+Use the subject format `[verb/descriptor ]taskid: description (LLM)`. The
+leading verb/descriptor is optional; include the task ID and the contributing
+LLM's name. Always provide a proposed commit message with completed changes.
+For example:
 
 ```text
-Align fetch with git-style cache refs
-Add ledecopy draft generator
+Partial t0002.11: Add create-only MediaWiki API helper (ChatGPT)
+t0002.11: Complete missing-page creation (ChatGPT)
 ```
 
 Pull requests should explain the user-facing workflow change, list verification

@@ -50,7 +50,9 @@ Prefer `pytest` unless the project adopts a different framework. Name tests by b
 
 ## Commit & Pull Request Guidelines
 
-Recent commits use concise, sentence-style summaries, for example `Clarify relationship between mwsync and mwmap`. Follow that style: describe the change plainly without prefixes unless a convention is later adopted.
+Follow the root commit convention: `[verb/descriptor ]taskid: description (LLM)`,
+for example `Partial t0002.11: Add create-only MediaWiki API helper (ChatGPT)`.
+Include a proposed commit message when reporting completed changes.
 
 Pull requests should include a short purpose statement, a summary of changed files, and any assumptions about the evolving `mwmap`/`mwsync` relationship. Link related issues or design notes when available. Include command output for tests.
 

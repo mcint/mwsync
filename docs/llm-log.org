@@ -159,3 +159,4 @@ adopted by Gemini on 2026-06-11.
 ** Claude [2026-09-07 Mon 12:24 PDT]: Extend t0002.2 selection to workspace-wide runs after review: =fetch=, =merge=, =pull=, =preview=, and =push= now refuse duplicate =local_path= mappings instead of syncing one working file twice, =status= still lists them, and six new cases cover it; also document why the blocking CI step's =--ignore= and =--deselect= use different path bases, and refresh the counts in =CLAUDE.md= and =docs/testing.md= (109 passing, 6 expected failures). :mwmap:
 ** Codex [2026-09-07 Mon 14:20 PDT]: Complete t0002.3/t0002.4 reads and fetch; 112 pass, 3 fail; no test changes. :mwmap:
 ** Codex [2026-09-15 Tue 13:24 PDT]: Implement create-only API helper (part of t0002.11); 113 pass, 2 fail; no test changes. :mwmap:
+** Codex [2026-09-15 Tue 13:47 PDT]: Record task-prefixed commit format and LLM attribution in contributor instructions. :repo:
