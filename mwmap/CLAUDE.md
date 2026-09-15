@@ -11,7 +11,7 @@ trees). The core abstraction is a **map**: rules describing how wiki objects
 two-way sync as the long-term goal.
 
 This directory is the `mwmap/` subtree of the combined `mwsync` repository,
-imported non-destructively onto the `mwmap` branch (not yet merged to `main`;
+imported non-destructively onto the `mwmap` branch (now merged into `main`;
 see `../docs/repository-merge.md` for the import record). It is the intended
 next-generation replacement for the repo-root legacy `mwsync.py` — read the
 repo-root `CLAUDE.md` for that implementation, and the repo-root
@@ -157,13 +157,10 @@ init/remote/status path, and README.md for the full worked command list.
   make a change safely, stop and ask first. This matters most for sync, merge,
   page-identity, and revision-state behavior. Each test starts with a short
   (<500 char) comment stating its intent. See `../docs/testing.md`.
-- **2 tests fail on purpose.** Two commit/push cases in `tests/test_multi_upstream.py`
-  are written-ahead specifications for root `tasks.org` task `t0002` (multi-upstream). That
-  is the expected baseline until `t0002` lands — don't delete or skip them, and
-  report new failures separately from those 2. The count shrinks as `t0002`
-  subtasks land; `tests/test_mapping_access.py` (`t0002.1`) and
-  `tests/test_command_selection.py` (`t0002.2`) are fully green, as are the
-  mixed-schema status/fsck and fetch/merge/pull/preview cases (`t0002.3–t0002.4`).
+- **The complete suite must pass.** Both original multi-upstream write
+  specifications now pass. CI runs the combined `pytest -q` without exclusions.
+  Do not leave failing-test commits unless explicitly requested; see
+  `../docs/testing.md` for verification and the current baseline.
 - Tests mix subprocess CLI tests (`tests/test_mwmap_cli.py`, spawning
   `mwmap.py`) with in-process unit tests that import `mwmap.*` directly
   (`tests/conftest.py` puts `src/` on `sys.path`). `tests/conftest.py` also

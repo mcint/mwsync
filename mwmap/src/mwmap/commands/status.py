@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import argparse
 
+from mwmap import pending
 from mwmap.commands.selection import select_mappings
 from mwmap.core.misc import die
 from mwmap.workspace import (
     iter_mapping_upstreams,
     load_page_info,
     load_workspace_config,
-    pending_commit_meta_path,
 )
 
 
@@ -40,6 +40,8 @@ def run_status(args: argparse.Namespace) -> int:
                 if name == mapping.get("primary_upstream"):
                     details.append("primary")
                 details.extend(_revision_status(args.root, record))
+                if pending.read_target(args.root, mapping, name, record) is not None:
+                    details.append("staged")
                 ident += f" [{', '.join(details)}]"
             print(f"  {mapping.get('local_path', '?')} <- {ident}")
     return 0
@@ -57,6 +59,4 @@ def _revision_status(root, record) -> list[str]:
     info = load_page_info(root, remote, pageid) or {}
     current = info.get("current_revid")
     details.append(f"fetched {current}" if current is not None else "not cached")
-    if pending_commit_meta_path(root, remote, pageid).exists():
-        details.append("staged")
     return details

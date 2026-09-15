@@ -107,6 +107,8 @@ care around network writes:
 - `merge PATH` merges from `primary_upstream` by default.
 - `pull PATH` means fetch then merge from `primary_upstream` by default.
 - `commit PATH` stages the local file once, independent of any one upstream.
+- `commit PATH --upstream NAME` limits delivery intent; repeat the option for
+  several targets. Omitting it snapshots all currently configured upstreams.
 - `push PATH --upstream NAME` pushes the staged content to that upstream.
 - `push PATH` pushes to `primary_upstream` by default. Early versions should
   prompt before relying on that default, for example `Push to electowiki?`.
@@ -115,6 +117,31 @@ care around network writes:
 
 Repo-wide commands may operate on every mapping, but should require explicit
 confirmation before a write affects multiple upstreams.
+
+## Durable Pending Edits
+
+Multi-upstream commits live in `_mwmap/pending/<readable-path>--<sha256>.json`.
+The digest identifies the exact local path; the readable prefix helps inspection.
+One atomic JSON document contains the staged text, summary, per-target identity
+and base, and delivery progress. It survives deletion of `_mwmap/cache/`.
+
+Push sends this frozen text only to the selected upstream. It persists a receipt
+of the returned page/revision IDs before fetching the exact saved revision and
+updating cache/config. A retry with that receipt finishes local bookkeeping
+without another remote write. Rejection preserves the staged text and identities;
+an unconfirmed response never causes an automatic overwrite. Recovery after a
+lost response or failure to persist the receipt remains a manual reconciliation
+case: retain the pending edit and inspect the wiki before retrying.
+
+Completing one target leaves the others pending. The snapshot is removed after
+all its targets complete; `commit --amend` explicitly replaces it, except while a
+confirmed receipt still needs local reconciliation. Preview and status read the
+same snapshot. Read-only remote policy remains planned under `t0002.6`; use explicit
+commit targets to avoid staging delivery to an unwanted upstream.
+
+Legacy single-upstream mappings retain their existing cache staging format.
+Pending edits created before `migrate` remain publishable; finish those before
+staging a new shared snapshot. No legacy `mwsync.yaml` or `_cache/` state is changed.
 
 ## Verbatim Wikitext Pushes
 

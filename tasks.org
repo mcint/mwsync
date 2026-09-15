@@ -172,12 +172,17 @@ which upstreams a commit is meant to reach.  Done: decide whether direction and
 write intent live in mapping policy, commit metadata, command selection, or a
 small combination; represent read-only and writable upstreams without assuming
 every configured upstream receives every commit.
+Commit target intent is now recorded in the pending snapshot; repeatable
+=commit --upstream NAME= narrows it. Persistent read-only/writable policy remains.
 
-*** TODO [#A] t0002.7 Make pending commits mapping-scoped and durable
+*** DONE [#A] t0002.7 Make pending commits mapping-scoped and durable
 Why: the current pending commit lives under one upstream's disposable page
 cache.  Done: stage the local body once outside remote/page-ID identity, record
 the base and intended delivery state for each target, preserve legacy
 single-upstream behavior, and define safe cleanup and recovery semantics.
+Implemented atomic multi-upstream snapshots under =_mwmap/pending/=, one staged
+body with per-target bases and confirmed-write receipts. Legacy staging remains
+readable, including after migration. See =docs/multi-upstream.md= for recovery.
 
 *** TODO [#A] t0002.8 Support remote-specific credentials
 Done: normalize remote names to uppercase environment suffixes, for example
@@ -192,27 +197,33 @@ not protected in transit.  Done: refuse authenticated HTTP writes by default
 and provide one conspicuous per-remote or per-command opt-in suitable for a
 trusted local VM network; never weaken HTTPS remotes globally.
 
-*** TODO [#A] t0002.10 Push one commit independently to tracked upstreams
+*** DONE [#A] t0002.10 Push one commit independently to tracked upstreams
 Done: targeted push uses that upstream's =base_revid=, advances only that
 upstream, and leaves the staged body available for unpushed upstreams.  Clear it
 only when its intended targets are complete or the user explicitly replaces it.
 An explicit =--upstream= is automation-safe; an early default-target push asks
 for confirmation, and a write spanning multiple targets requires explicit intent.
+Implemented targeted delivery, per-target completion and retry receipts, and
+confirmation for implicit multi-upstream mapping defaults. Legacy defaults stay
+compatible. Explicit commit targets control when the shared body can be cleared.
 
-*** TODO [#A] t0002.11 Create missing MediaWiki targets safely by title
+*** DONE [#A] t0002.11 Create missing MediaWiki targets safely by title
 Done: creation sends =title= and =createonly=1=, never an invented page ID or
 =baserevid=.  Cache the returned revision and record its =pageid=,
 =base_revid=, and =state: tracked= only after confirmed success.
-Partial implementation (2026-09-15): =mediawiki_create_page= sends the
-create-only request and returns a confirmed page/revision identity. Its existing
-offline specification now passes in blocking CI. Remote/push integration and
-cache/config updates remain; this task is not yet complete.
+Implemented create-only API, remote adapter and push integration. Confirmed IDs
+are recorded in a durable receipt, the exact saved revision is cached, and only
+then is the upstream marked tracked. Offline tests cover rejection and retries
+after local/fetch failures without a second create request.
 
 *** TODO [#A] t0002.12 Make the offline compatibility suite green
 Done: the mixed-schema, selector, lifecycle, create-only, preview, fsck, and
 migration-preservation tests pass while all existing legacy tests remain green.
 Also cover target intent, credential-name normalization, and authenticated HTTP
 refusal/opt-in without contacting a live wiki.
+Existing compatibility and recovery suite is green: 133 tests on 2026-09-15.
+CI now runs all tests with no exclusions. Credential-policy coverage remains
+pending implementation of t0002.8/t0002.9, so this task stays open.
 
 *** TODO [#A] t0002.13 Run the California coexistence smoke test
 In =~/tmpsorta/mwmap-electowiki=, migrate only =California.mw=, attach the

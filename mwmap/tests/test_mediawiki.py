@@ -216,3 +216,52 @@ def test_create_page_uses_title_and_createonly():
     assert "baserevid" not in params
     assert result["pageid"] == 22
     assert result["revid"] == 1
+
+
+@pytest.mark.parametrize("payload", [
+    {"error": {"code": "articleexists", "info": "Page already exists"}},
+    {"edit": {"result": "Failure"}},
+    {"edit": {"result": "Success", "pageid": 22}},
+    {"edit": {"result": "Success", "pageid": 22, "newrevid": 0}},
+])
+def test_create_page_rejects_refusal_and_incomplete_success(payload):
+    # Only confirmed creation with valid identity may become local state; never retry as an edit.
+    from unittest.mock import Mock
+
+    opener = Mock()
+    opener.open.return_value = _FakeResponse(payload)
+    with pytest.raises(mediawiki.MediaWikiError):
+        mediawiki.mediawiki_create_page(
+            "https://x/w/api.php", opener, title="Page", text="body",
+            csrf_token="token", summary="create",
+        )
+    assert opener.open.call_count == 1
+
+
+def test_remote_adapter_creates_and_fetches_exact_saved_revision(monkeypatch):
+    # The real adapter uses authenticated createonly and fetches the confirmed revision, not latest.
+    from unittest.mock import Mock
+    from mwmap.core.remote import MediaWikiRemote
+
+    remote = MediaWikiRemote("wiki", "https://x/w")
+    remote._opener = Mock()
+    remote._csrf_token = "token"
+    remote._opener.open.return_value = _FakeResponse({
+        "edit": {"result": "Success", "pageid": 22, "title": "Page", "newrevid": 1},
+    })
+    created = remote.create_page("Page", "{{subst:example}}", "create")
+    params = mediawiki.parse.parse_qs(remote._opener.open.call_args.args[0].data.decode())
+    assert params["createonly"] == ["1"]
+    assert params["token"] == ["token"]
+    assert "baserevid" not in params and "pageid" not in params
+    _stub_urlopen(monkeypatch, [("revids=1", {
+        "query": {"pages": [{
+            "pageid": 22, "title": "Page", "ns": 0,
+            "revisions": [{"revid": 1, "parentid": 0, "slots": {
+                "main": {"content": "expanded template", "contentmodel": "wikitext"},
+            }}],
+        }]},
+    })])
+    text, metadata = remote.fetch_revision(created["revid"])
+    assert text == "expanded template"
+    assert metadata["pageid"] == 22 and metadata["revid"] == 1

@@ -27,7 +27,7 @@ migration, coexistence, and testing instructions.
 
 The `mwmap/` subtree contains the complete history of the next-generation
 implementation that is intended to replace `mwsync.py` incrementally. Work is
-currently consolidated on the `mwmap` branch; the established `mwsync.py` and
+now merged into `main`; the established `mwsync.py` and
 its `mwsync.yaml`/`_cache/` workflow remain usable during the transition.
 
 Run the imported CLI from a source checkout with `python3 mwmap/mwmap.py`.

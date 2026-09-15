@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This repository holds two generations of the same tool, both usable today:
 
 - **Legacy, established:** `mwsync.py` plus its sister scripts (`ledecopy.py`, `catmgr.py`, `rcmgr.py`, `wikimgr.py`) at the repo root, documented in `docs/` and tested by `tests/`.
-- **Next generation:** `mwmap/`, imported as a subtree on the `mwmap` branch (not yet merged to `main`; `docs/repository-merge.md` is the import record). It carries its own `mwmap/CLAUDE.md`, `mwmap/AGENTS.md`, and `mwmap/tests/` — read `mwmap/CLAUDE.md` before working under `mwmap/`. Its design documents now live in the root `docs/`.
+- **Next generation:** `mwmap/`, imported as a subtree and now merged into `main` (`docs/repository-merge.md` is the import record). It carries its own `mwmap/CLAUDE.md`, `mwmap/AGENTS.md`, and `mwmap/tests/` — read `mwmap/CLAUDE.md` before working under `mwmap/`. Its design documents now live in the root `docs/`.
 
 `mwmap` was always meant as "mwsync next generation", and this branch is now the development authority for both sides — no new implementation commits belong in the standalone pre-merge checkout. `tasks.org` at the repo root is the shared locked roadmap (task IDs locked 2026-08-13; it moved up out of `mwmap/` on 2026-08-17, so older references to `mwmap/tasks.org` mean this file). The naming cutover, where the next-generation tool takes over the `mwsync` name, is task `t0007`; until then legacy commands and state formats stay supported.
 
@@ -18,15 +18,17 @@ Both tools can edit the same `.mw` working files but keep independent sync state
 ## Checks
 
 ```bash
-pytest -q                                  # both suites from the root: 113 pass, 2 expected failures
+pytest -q                                  # all tests must pass; same command as CI
 pytest -q tests                            # legacy suite only (13 passing)
-pytest -q mwmap/tests                      # next-generation suite (100 passing, 2 failing)
+pytest -q mwmap/tests                      # next-generation suite
 ruff check --no-cache .                    # enforced lint baseline
 python3 -m py_compile mwsync.py ledecopy.py
 python3 mwsync.py --help && python3 mwmap/mwmap.py --help
 ```
 
-Those 2 failures are intentional TDD specifications for `tasks.org` task `t0002` (multi-upstream): two commit/push cases in `mwmap/tests/test_multi_upstream.py`. Do not delete, skip, or hide them behind a narrower test run; report them separately from new failures. CI enforces lint, entry points, all legacy tests, and all passing next-generation tests. Only these two cases are deselected in the blocking step and displayed in a separate non-blocking step. Remove each deselection when its implementation lands.
+The full suite is green. CI enforces lint, entry points, and `pytest -q` without
+exclusions or non-blocking test steps. Do not leave failing specifications at a
+commit boundary unless explicitly requested. See `docs/testing.md` for the baseline.
 
 `pytest.ini` pins `testpaths` on purpose. The checkout contains local-only symlinks kept out of git via `.git/info/exclude` — `mwmap2/` (the standalone pre-merge `mwmap` checkout, archive reference only), `mwsync-electowiki/` (a live working directory holding real article content), and `feb2026/`. Do not collect, lint, or edit through them.
 

@@ -25,19 +25,5 @@ jobs:
         run: |
           python mwsync.py --help >/dev/null
           python mwmap/mwmap.py --help >/dev/null
-      - name: Run legacy tests
-        run: pytest -q tests
-      # --deselect uses node IDs relative to mwmap/, the rootdir selected by
-      # mwmap/pytest.ini for this invocation. Only unfinished write specs remain
-      # non-blocking; passing cases in test_multi_upstream.py are enforced.
-      - name: Run passing next-generation tests
-        run: >-
-          pytest -q mwmap/tests
-          --deselect=tests/test_multi_upstream.py::test_one_commit_can_push_to_each_tracked_upstream
-          --deselect=tests/test_multi_upstream.py::test_push_creates_not_created_upstream_by_title
-      - name: Display t0002 failing specifications
-        continue-on-error: true
-        run: >-
-          pytest -q
-          mwmap/tests/test_multi_upstream.py::test_one_commit_can_push_to_each_tracked_upstream
-          mwmap/tests/test_multi_upstream.py::test_push_creates_not_created_upstream_by_title
+      - name: Run all tests
+        run: pytest -q

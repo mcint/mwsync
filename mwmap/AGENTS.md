@@ -58,7 +58,7 @@ Pull requests should include a short purpose statement, a summary of changed fil
 
 ## Agent-Specific Instructions
 
-Make implementation changes in the combined repository's `mwmap` branch, not
-in the former standalone checkout. Keep contributor guidance aligned with the
+Make implementation changes in the combined repository, now merged into `main`,
+not in the former standalone checkout. Keep contributor guidance aligned with the
 prototype status and avoid inventing commands, package names, or workflows not
 present in the repository.

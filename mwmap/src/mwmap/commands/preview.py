@@ -32,17 +32,15 @@ from typing import Any
 from urllib import parse
 import webbrowser
 
+from mwmap import pending
 from mwmap.commands.selection import Target, select_targets
 from mwmap.core.mediawiki import MediaWikiError
 from mwmap.core.misc import atomic_write_text, die
 from mwmap.sync import remote_for_mapping, write_local_body
 from mwmap.workspace import (
     cache_page_rev,
-    clear_pending_commit,
     load_workspace_config,
-    pending_commit_body_path,
     preview_html_path,
-    read_pending_commit,
     save_workspace_config,
     update_cache_base,
 )
@@ -106,7 +104,7 @@ def _select_target(root: Path, config: dict[str, Any], args: argparse.Namespace)
     pending = [
         target
         for target in targets
-        if read_pending_commit(root, target.record["remote"], target.record["pageid"]) is not None
+        if pending.read_target(root, target.mapping, target.upstream, target.record) is not None
     ]
     if len(pending) == 1:
         return pending[0]
@@ -123,17 +121,17 @@ def _preview_source(root: Path, target: Target, location: str) -> dict[str, Any]
 
     label = f"{record.get('remote')}:{record.get('remote_path')}"
     page_url = _view_url(location, str(record.get("remote_path") or ""))
-    pending = read_pending_commit(root, record["remote"], record["pageid"])
-    if pending is not None:
-        body_path = pending_commit_body_path(root, record["remote"], record["pageid"])
+    staged = pending.read_target(root, mapping, target.upstream, record)
+    if staged is not None:
+        meta, text, body_path = staged
         return {
             "kind": "pending commit",
-            "text": body_path.read_text(encoding="utf-8"),
+            "text": text,
             "path": body_path,
-            "pending": pending,
-            "title": pending.get("title") or record.get("remote_path"),
-            "summary": pending.get("summary") or "",
-            "base_revid": pending.get("base_revid"),
+            "pending": meta,
+            "title": meta.get("title") or record.get("remote_path"),
+            "summary": meta.get("summary") or "",
+            "base_revid": meta.get("base_revid"),
             "label": label,
             "page_url": page_url,
         }
@@ -451,8 +449,8 @@ def _reconcile_saved_preview(
     local = root / mapping["local_path"]
     if local.exists() and local.read_text(encoding="utf-8") == source["text"]:
         write_local_body(mapping.get("format", "mw"), local, content)
-    clear_pending_commit(root, record["remote"], record["pageid"])
     save_workspace_config(root, config)
+    pending.complete_target(root, mapping, target.upstream, record)
 
     if _normalized_saved_text(content) == _normalized_saved_text(source["text"]):
         print(f"Already saved upstream as rev {latest_revid}; adopted into mwmap state.")
@@ -464,8 +462,9 @@ def _reconcile_saved_preview(
 def _print_pending_still_exists(root: Path, target: Target) -> None:
     """Tell the user when a pending commit remains after no-op reconcile."""
     record = target.record
-    if read_pending_commit(root, record["remote"], record["pageid"]) is not None:
-        print(f"Pending commit still exists: {pending_commit_body_path(root, record['remote'], record['pageid'])}")
+    staged = pending.read_target(root, target.mapping, target.upstream, record)
+    if staged is not None:
+        print(f"Pending commit still exists: {staged[2]}")
 
 
 def _normalized_saved_text(text: str) -> str:

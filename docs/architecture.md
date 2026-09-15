@@ -216,7 +216,7 @@ upstreams without requiring a primary. Fetch reports and skips `not_created`
 entries. Pull continues to select only the primary for both fetch and merge.
 
 Status lists every upstream with its state, primary designation, recorded base,
-fetched revision, and any pending edit in the current per-upstream cache.
+fetched revision, and any pending edit from durable staging or the legacy cache.
 Legacy status retains its one-line mapping format. Fsck checks each upstream's
 remote and identity independently, permits null identities for `not_created`
 targets, and reports missing cache data or cached/config base drift. Neither

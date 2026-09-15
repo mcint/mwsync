@@ -3,10 +3,13 @@
 # without contacting MediaWiki; fsck and status use the same mixed schema.
 
 from argparse import Namespace
+from copy import deepcopy
+import shutil
 
+import pytest
 import yaml
 
-from mwmap import sync, workspace
+from mwmap import pending, sync, workspace
 from mwmap.cli import build_cli_parser
 from mwmap.commands.commit import run_commit
 from mwmap.commands.fetch import run_fetch
@@ -16,6 +19,8 @@ from mwmap.commands.preview import run_preview
 from mwmap.commands.pull import run_pull
 from mwmap.commands.push import run_push
 from mwmap.commands.status import run_status
+from mwmap.commands import push as push_command
+from mwmap.core.mediawiki import MediaWikiEditConflict, MediaWikiError
 
 
 def _metadata(name, revid, *, pageid, title):
@@ -344,3 +349,205 @@ def test_fsck_accepts_tracked_and_not_created_upstreams(tmp_path, capsys):
 
     assert run_fsck(Namespace(root=tmp_path)) == 0
     assert "fsck: ok" in capsys.readouterr().out
+
+
+def test_staged_creation_survives_cache_removal(tmp_path, monkeypatch):
+    # One durable body survives cache deletion and later local edits, even without a remote page ID.
+    config = _write_workspace(tmp_path, mirror_created=False, local_text="staged body\n")
+    mapping = config["mappings"][0]
+    _credentials(monkeypatch)
+    servers = _servers()
+    calls = _install_remotes(monkeypatch, servers)
+    assert run_commit(_commit_args(tmp_path)) == 0
+    snapshot = pending.load(tmp_path, mapping)
+    assert snapshot["text"] == "staged body\n"
+    assert snapshot["targets"]["mirror"]["pageid"] is None
+    assert len(list((tmp_path / "_mwmap" / "pending").glob("*.json"))) == 1
+    shutil.rmtree(tmp_path / "_mwmap" / "cache")
+    (tmp_path / "Page.mw").write_text("later local edit\n")
+    assert run_push(_push_args(tmp_path, "mirror")) == 0
+    assert ("mirror", "create", "Page", "staged body\n", "mirror edit") in calls
+    assert (tmp_path / "Page.mw").read_text() == "later local edit\n"
+    assert pending.load(tmp_path, mapping)["targets"]["mirror"]["done"] is True
+    assert not pending.load(tmp_path, mapping)["targets"]["primary"].get("done")
+
+
+def test_creation_refusal_preserves_config_and_staged_edit(tmp_path, monkeypatch):
+    # A page-created-elsewhere refusal must not consume the edit or invent remote identity.
+    config = _write_workspace(tmp_path, mirror_created=False, local_text="staged\n")
+    mapping = config["mappings"][0]
+    _install_remotes(monkeypatch, _servers())
+    _credentials(monkeypatch)
+    assert run_commit(_commit_args(tmp_path)) == 0
+    before = pending.snapshot_path(tmp_path, mapping).read_bytes()
+    config_before = workspace.config_path(tmp_path).read_bytes()
+
+    def reject(self, title, text, summary):
+        raise MediaWikiError("articleexists")
+
+    monkeypatch.setattr(_FakeRemote, "create_page", reject)
+    assert run_push(_push_args(tmp_path, "mirror")) == 1
+    assert workspace.config_path(tmp_path).read_bytes() == config_before
+    assert pending.snapshot_path(tmp_path, mapping).read_bytes() == before
+    assert not workspace.page_cache_dir(tmp_path, "mirror", None).exists()
+
+
+@pytest.mark.parametrize("failure", ["cache", "config", "fetch"])
+def test_creation_receipt_allows_retry_without_second_create(tmp_path, monkeypatch, failure):
+    # After a confirmed save, local/fetch failure keeps a receipt so retry cannot create the page again.
+    config = _write_workspace(tmp_path, mirror_created=False, local_text="staged\n")
+    mapping = config["mappings"][0]
+    calls = _install_remotes(monkeypatch, _servers())
+    _credentials(monkeypatch)
+    assert run_commit(_commit_args(tmp_path)) == 0
+
+    def fail(*args, **kwargs):
+        raise OSError("simulated local failure")
+
+    with monkeypatch.context() as patch:
+        if failure == "fetch":
+            patch.setattr(_FakeRemote, "fetch_page_by_id", fail)
+        else:
+            function = "cache_page_rev" if failure == "cache" else "save_workspace_config"
+            patch.setattr(push_command, function, fail)
+        assert run_push(_push_args(tmp_path, "mirror")) == 1
+    assert pending.load(tmp_path, mapping)["targets"]["mirror"]["receipt"]["pageid"] == 22
+    assert _config(tmp_path)["mappings"][0]["upstreams"]["mirror"]["pageid"] is None
+    monkeypatch.delenv("MWMAP_MW_USER")
+    monkeypatch.delenv("MWMAP_MW_PASSWORD")
+    assert run_push(_push_args(tmp_path, "mirror")) == 0
+    assert len([call for call in calls if call[1] == "create"]) == 1
+    assert _config(tmp_path)["mappings"][0]["upstreams"]["mirror"]["state"] == "tracked"
+
+
+def test_completed_delivery_is_not_repeated_and_last_delivery_clears_snapshot(tmp_path, monkeypatch):
+    # Pushing one target twice is a no-op; the shared body remains until the other target succeeds.
+    config = _write_workspace(tmp_path, local_text="shared\n")
+    mapping = config["mappings"][0]
+    servers = _servers()
+    servers["primary"]["revid"] = 10
+    servers["mirror"]["revid"] = 20
+    calls = _install_remotes(monkeypatch, servers)
+    _credentials(monkeypatch)
+    assert run_commit(_commit_args(tmp_path)) == 0
+    assert run_push(_push_args(tmp_path, "mirror")) == 0
+    assert pending.load(tmp_path, mapping) is not None
+    before = list(calls)
+    assert run_push(_push_args(tmp_path, "mirror")) == 0
+    assert calls == before
+    assert run_push(_push_args(tmp_path, "primary")) == 0
+    assert pending.load(tmp_path, mapping) is None
+
+
+def test_commit_can_limit_delivery_intent_to_one_target(tmp_path, monkeypatch):
+    # An explicitly selected commit target controls retention and prevents accidental delivery elsewhere.
+    config = _write_workspace(tmp_path, mirror_created=False, local_text="one target\n")
+    args = build_cli_parser().parse_args(["commit", "Page.mw", "--upstream", "mirror", "-m", "create"])
+    args.root = tmp_path
+    assert run_commit(args) == 0
+    assert set(pending.load(tmp_path, config["mappings"][0])["targets"]) == {"mirror"}
+    calls = _install_remotes(monkeypatch, _servers())
+    _credentials(monkeypatch)
+    assert run_push(_push_args(tmp_path, "primary")) == 0
+    assert calls == []
+    assert run_push(_push_args(tmp_path, "mirror")) == 0
+    assert pending.load(tmp_path, config["mappings"][0]) is None
+
+
+def test_multi_commit_amend_is_explicit_and_atomic(tmp_path):
+    # Re-commit preserves the old snapshot unless --amend explicitly replaces body and target bases.
+    config = _write_workspace(tmp_path, local_text="first\n")
+    mapping = config["mappings"][0]
+    assert run_commit(_commit_args(tmp_path)) == 0
+    before = deepcopy(pending.load(tmp_path, mapping))
+    (tmp_path / "Page.mw").write_text("second\n")
+    assert run_commit(_commit_args(tmp_path)) == 1
+    assert pending.load(tmp_path, mapping) == before
+    args = _commit_args(tmp_path)
+    args.amend = True
+    assert run_commit(args) == 0
+    assert pending.load(tmp_path, mapping)["text"] == "second\n"
+
+
+def test_pending_preview_and_status_use_shared_snapshot(tmp_path, monkeypatch, capsys):
+    # Preview uses committed text after further edits, and status reports uncreated targets as staged.
+    _write_workspace(tmp_path, mirror_created=False, local_text="committed text\n")
+    assert run_commit(_commit_args(tmp_path)) == 0
+    (tmp_path / "Page.mw").write_text("later text\n")
+    captured = []
+
+    def render(self, title, text):
+        captured.append(text)
+        return {"text": "<p>rendered</p>", "displaytitle": title}
+
+    _install_remotes(monkeypatch, _servers())
+    monkeypatch.setattr(_FakeRemote, "preview_wikitext", render)
+    args = Namespace(root=tmp_path, path="Page.mw", upstream="mirror", output="preview.html", open=False, link=True)
+    assert run_preview(args) == 0
+    assert captured == ["committed text\n"]
+    assert run_status(Namespace(root=tmp_path, path="Page.mw")) == 0
+    assert "mirror:Page [not_created, staged]" in capsys.readouterr().out
+
+
+def test_creation_dry_run_never_contacts_remote(tmp_path, monkeypatch):
+    # Planning creation needs no credentials, leaves identity unchanged, and never constructs a remote.
+    config = _write_workspace(tmp_path, mirror_created=False, local_text="staged\n")
+    assert run_commit(_commit_args(tmp_path)) == 0
+    calls = _install_remotes(monkeypatch, _servers())
+    monkeypatch.delenv("MWMAP_MW_USER", raising=False)
+    monkeypatch.delenv("MWMAP_MW_PASSWORD", raising=False)
+    args = _push_args(tmp_path, "mirror")
+    args.dry_run = True
+    assert run_push(args) == 0
+    assert calls == []
+    assert _config(tmp_path) == config
+
+
+def test_migrated_legacy_pending_is_preserved_until_published(tmp_path, monkeypatch):
+    # Migration must not hide an old staged edit behind a new snapshot, even for another target.
+    _write_workspace(tmp_path, local_text="new local edit\n")
+    workspace.write_pending_commit(tmp_path, "primary", 1, {
+        "title": "Page", "summary": "old edit", "base_revid": 10,
+    }, "old staged edit\n")
+    args = _commit_args(tmp_path)
+    args.upstream = ["mirror"]
+    with pytest.raises(SystemExit):
+        run_commit(args)
+    servers = _servers()
+    servers["primary"]["revid"] = 10
+    _install_remotes(monkeypatch, servers)
+    _credentials(monkeypatch)
+    assert run_push(_push_args(tmp_path, "primary")) == 0
+    assert servers["primary"]["content"] == "old staged edit\n"
+    assert workspace.read_pending_commit(tmp_path, "primary", 1) is None
+
+
+def test_multi_default_push_requires_confirmation(tmp_path, monkeypatch):
+    # Declining an implicit primary target must leave the pending body and both wikis untouched.
+    config = _write_workspace(tmp_path, local_text="staged\n")
+    assert run_commit(_commit_args(tmp_path)) == 0
+    calls = _install_remotes(monkeypatch, _servers())
+    monkeypatch.setattr("builtins.input", lambda prompt: "no")
+    with pytest.raises(SystemExit):
+        run_push(_push_args(tmp_path, None))
+    assert calls == []
+    assert pending.load(tmp_path, config["mappings"][0])["text"] == "staged\n"
+
+
+def test_multi_edit_conflict_keeps_other_delivery_available(tmp_path, monkeypatch):
+    # A tracked target's conflict must preserve its staged base and must not block delivery to a mirror.
+    config = _write_workspace(tmp_path, mirror_created=False, local_text="staged\n")
+    mapping = config["mappings"][0]
+    assert run_commit(_commit_args(tmp_path)) == 0
+    _install_remotes(monkeypatch, _servers())
+    _credentials(monkeypatch)
+
+    def reject(self, pageid, text, baserevid, summary):
+        raise MediaWikiEditConflict("upstream changed")
+
+    monkeypatch.setattr(_FakeRemote, "push_page", reject)
+    assert run_push(_push_args(tmp_path, "primary")) == 1
+    assert pending.load(tmp_path, mapping)["targets"]["primary"]["base_revid"] == 10
+    assert _config(tmp_path)["mappings"][0]["upstreams"]["primary"]["base_revid"] == 10
+    assert run_push(_push_args(tmp_path, "mirror")) == 0
+    assert not pending.load(tmp_path, mapping)["targets"]["primary"].get("done")

@@ -12,8 +12,10 @@ from typing import Any, Protocol
 from mwmap.core.mediawiki import (
     fetch_mediawiki_page,
     fetch_mediawiki_page_by_id,
+    fetch_mediawiki_revision,
     fetch_siteinfo,
     mediawiki_csrf_token,
+    mediawiki_create_page,
     mediawiki_edit_page,
     mediawiki_login,
     parse_wikitext_preview,
@@ -52,6 +54,14 @@ class Remote(Protocol):
         """Submit an edit to one page; return the new revid. Requires login."""
         ...
 
+    def create_page(self, title: str, text: str, summary: str) -> dict[str, Any]:
+        """Create a missing page; return confirmed page/revision identity."""
+        ...
+
+    def fetch_revision(self, revid: Any) -> tuple[str, dict[str, Any]]:
+        """Fetch the exact revision confirmed by a write."""
+        ...
+
 
 class MediaWikiRemote:
     """A MediaWiki instance addressed by its API base location."""
@@ -83,6 +93,10 @@ class MediaWikiRemote:
         """Fetch trimmed general + namespace siteinfo for this remote."""
         return fetch_siteinfo(self.api_url)
 
+    def fetch_revision(self, revid: Any) -> tuple[str, dict[str, Any]]:
+        """Fetch a confirmed saved revision without racing the latest edit."""
+        return fetch_mediawiki_revision(self.api_url, revid)
+
     def preview_wikitext(self, title: str, wikitext: str) -> dict[str, Any]:
         """Render wikitext through this remote's MediaWiki parser."""
         return parse_wikitext_preview(self.api_url, title, wikitext)
@@ -104,6 +118,15 @@ class MediaWikiRemote:
             baserevid=baserevid,
             csrf_token=self._csrf_token,
             summary=summary,
+        )
+
+    def create_page(self, title: str, text: str, summary: str) -> dict[str, Any]:
+        """Create by title with createonly; never overwrite an existing page."""
+        if self._opener is None or self._csrf_token is None:
+            raise RuntimeError("create_page requires login() first")
+        return mediawiki_create_page(
+            self.api_url, self._opener, title=title, text=text,
+            csrf_token=self._csrf_token, summary=summary,
         )
 
 

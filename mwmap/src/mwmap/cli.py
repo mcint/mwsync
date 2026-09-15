@@ -23,8 +23,7 @@ from mwmap.commands.remote import run_remote_add
 from mwmap.commands.status import run_status
 
 
-# `pull` and `commit` deliberately have no --upstream: pull stays on the primary
-# upstream (t0002.2), and a commit stages one local body for every target.
+# Pull stays on the primary; commit can name several delivery targets.
 UPSTREAM_HELP = "Act on one tracked upstream by name (default: the mapping's primary)"
 
 
@@ -54,6 +53,10 @@ def build_cli_parser() -> argparse.ArgumentParser:
     p_commit.add_argument("path", nargs="?", help="Limit to one paired local path")
     p_commit.add_argument("-m", "--message", help="Edit summary (prompts an editor if omitted)")
     p_commit.add_argument("--amend", action="store_true", help="Replace an existing pending commit")
+    p_commit.add_argument(
+        "--upstream", action="append",
+        help="Stage for this upstream (repeatable; default: all configured upstreams)",
+    )
     p_commit.add_argument(
         "--allow-empty", action="store_true", help="Commit even with no change from base"
     )

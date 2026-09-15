@@ -149,6 +149,22 @@ def fetch_mediawiki_page_by_id(api_url: str, pageid: Any) -> tuple[str, dict[str
     return _extract_revision(page, str(pageid))
 
 
+def fetch_mediawiki_revision(api_url: str, revid: Any) -> tuple[str, dict[str, Any]]:
+    """Fetch the exact saved revision, even if another edit has since landed."""
+    payload = _api_get(api_url, {
+        "action": "query", "format": "json", "formatversion": "2",
+        "prop": "revisions|info", "revids": str(revid),
+        "rvprop": "ids|timestamp|contentmodel|content", "rvslots": "main",
+    })
+    pages = payload.get("query", {}).get("pages", [])
+    if not pages or pages[0].get("missing"):
+        raise MediaWikiError(f"MediaWiki returned no page for revision {revid}")
+    content, metadata = _extract_revision(pages[0], str(revid))
+    if str(metadata.get("revid")) != str(revid):
+        raise MediaWikiError(f"MediaWiki did not return requested revision {revid}")
+    return content, metadata
+
+
 def _extract_revision(page: dict[str, Any], fallback_title: str) -> tuple[str, dict[str, Any]]:
     """Pull the current revision body and metadata out of an API page object."""
     revisions = page.get("revisions") or []

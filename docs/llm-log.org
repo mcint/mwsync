@@ -160,3 +160,4 @@ adopted by Gemini on 2026-06-11.
 ** Codex [2026-09-07 Mon 14:20 PDT]: Complete t0002.3/t0002.4 reads and fetch; 112 pass, 3 fail; no test changes. :mwmap:
 ** Codex [2026-09-15 Tue 13:24 PDT]: Implement create-only API helper (part of t0002.11); 113 pass, 2 fail; no test changes. :mwmap:
 ** Codex [2026-09-15 Tue 13:47 PDT]: Record task-prefixed commit format and LLM attribution in contributor instructions. :repo:
+** Codex [2026-09-15 Tue 14:15 PDT]: Fix t0002.7/.10/.11 staging and push; 133 tests pass; remove all CI test exclusions. :mwmap:

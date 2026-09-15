@@ -36,29 +36,22 @@ Tests are named `test_*.py`. Run them with:
 ```bash
 pytest -q tests                            # green legacy suite
 pytest -q mwmap/tests                      # next-generation specifications
-pytest -q                                  # combined, intentionally red in t0002
+pytest -q                                  # complete combined suite, also enforced by CI
 ```
 
 Install test and lint dependencies with `pip install -r requirements-dev.txt`.
-CI enforces the legacy suite, the 100 currently passing next-generation tests,
-and Ruff lint. It also runs the remaining `t0002` specifications as a visible
-non-blocking step containing two cases. Bare `pytest` remains
-intentionally red until those features are implemented.
+CI enforces the complete combined `pytest -q` and Ruff lint. There are no test
+exclusions, expected failures, or non-blocking test steps.
 
-The blocking step uses `--deselect` node IDs relative to pytest's rootdir,
-which `mwmap/pytest.ini` pins to `mwmap/` when the run is scoped to `mwmap/tests`.
-These IDs start with `tests/`, not `mwmap/tests/`.
+The combined baseline verified on 2026-09-15 is 133 passing tests (13 legacy,
+120 next-generation). Both original multi-upstream write specifications pass.
+Recovery coverage includes rejected creation, cache/config/fetch failures after
+a confirmed save, retry without duplicate publication, cache deletion, staged
+preview, explicit delivery intent, and migrated legacy pending edits.
 
-The combined baseline verified on 2026-09-15 is 113 passing tests and 2 expected
-`t0002` failures: the two commit/push cases in `mwmap/tests/test_multi_upstream.py`.
-The create-only API specification in `test_mediawiki.py` now passes in blocking CI;
-the missing-page push workflow still needs integration.
-Report those failures separately from any new regressions.
-
-CI now enforces all eight passing cases in `test_multi_upstream.py`, including
-mixed-schema status/fsck and all-upstream fetch (`t0002.3` and `t0002.4`). Only
-the two unfinished write specifications remain non-blocking; they still run
-there and in the full suite. No tests are marked skip or expected-failure.
+Leave the full suite green at commit boundaries unless the user explicitly asks
+for a failing-test checkpoint. Additional credential-policy and pairing work
+remains on the roadmap; a green suite does not claim those features exist.
 
 All 11 cases in `mwmap/tests/test_mapping_access.py` (`t0002.1`) and all 42 in
 `mwmap/tests/test_command_selection.py` (`t0002.2`) now pass: schema-preserving

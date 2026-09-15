@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 This repository combines the established `mwsync` CLI with its next-generation
-replacement, currently developed under `mwmap/` on the `mwmap` branch.
+replacement, developed under `mwmap/` and now merged into `main`.
 
 - `mwsync.py`: main sync CLI for local `.mw` working files and MediaWiki pages.
 - `mwmap/`: imported next-generation CLI and tests. Its design documents
@@ -28,6 +28,7 @@ Runtime state is created in the working directory where the tools are run:
 - `_cache/<Article_Key>/merge.json`: unresolved merge-conflict state.
 - `_cache/categories/`: planned category cache for `catmgr.py`.
 - `_mwmap/mwmap.yaml` and `_mwmap/cache/`: next-generation config and cache.
+- `_mwmap/pending/`: durable multi-upstream staged snapshots and delivery receipts.
 
 The legacy `_cache/server--<Article_Key>.mw` format is intentionally not mainline
 state. Current code should detect it and produce a friendly migration/reset
@@ -75,10 +76,10 @@ Use the MediaWiki Action API (`w/api.php`) for current scripts. Set a
 User-Agent on HTTP requests.
 
 ## Testing Guidelines
-The repository has separate legacy and next-generation pytest suites. During
-the `t0002` TDD phase, the combined command currently reports 2 failures;
-do not hide them by running only root `tests/`. For changes, run the affected
-suite and report the known baseline separately from new failures.
+The repository has separate legacy and next-generation pytest suites. Both
+must pass: run the combined `pytest -q` before committing. CI runs that same
+command without exclusions or non-blocking failures. Do not leave an unfinished
+failing-test checkpoint unless the user explicitly asks for one.
 
 Do not write tests concurrently with implementation unless explicitly
 requested. If existing tests are insufficient for a safe change, stop and ask
@@ -106,7 +107,7 @@ useful annotation baseline rather than introducing a permanently ignored check.
 
 ## Combined-Repository Transition
 
-Treat the `mwmap` branch in this repository as the development authority. Do
+The combined repository's `main` now includes the `mwmap` work. Do
 not accumulate new implementation commits in the standalone `mwmap` checkout.
 Keep legacy `mwsync.py` and its state formats usable until the roadmap explicitly
 cuts over command names. The locked roadmap is `tasks.org` at the repository
