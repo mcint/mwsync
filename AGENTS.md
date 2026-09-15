@@ -76,7 +76,7 @@ User-Agent on HTTP requests.
 
 ## Testing Guidelines
 The repository has separate legacy and next-generation pytest suites. During
-the `t0002` TDD phase, the combined command currently reports 3 failures;
+the `t0002` TDD phase, the combined command currently reports 2 failures;
 do not hide them by running only root `tests/`. For changes, run the affected
 suite and report the known baseline separately from new failures.
 

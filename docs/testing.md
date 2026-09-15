@@ -40,23 +40,24 @@ pytest -q                                  # combined, intentionally red in t000
 ```
 
 Install test and lint dependencies with `pip install -r requirements-dev.txt`.
-CI enforces the legacy suite, the 99 currently passing next-generation tests,
+CI enforces the legacy suite, the 100 currently passing next-generation tests,
 and Ruff lint. It also runs the remaining `t0002` specifications as a visible
-non-blocking step containing three cases. Bare `pytest` remains
+non-blocking step containing two cases. Bare `pytest` remains
 intentionally red until those features are implemented.
 
 The blocking step uses `--deselect` node IDs relative to pytest's rootdir,
 which `mwmap/pytest.ini` pins to `mwmap/` when the run is scoped to `mwmap/tests`.
 These IDs start with `tests/`, not `mwmap/tests/`.
 
-The combined baseline verified on 2026-09-07 is 112 passing tests and 3 expected
-`t0002` failures: the two commit/push cases in `mwmap/tests/test_multi_upstream.py` and
-`test_create_page_uses_title_and_createonly` in `mwmap/tests/test_mediawiki.py`.
+The combined baseline verified on 2026-09-15 is 113 passing tests and 2 expected
+`t0002` failures: the two commit/push cases in `mwmap/tests/test_multi_upstream.py`.
+The create-only API specification in `test_mediawiki.py` now passes in blocking CI;
+the missing-page push workflow still needs integration.
 Report those failures separately from any new regressions.
 
 CI now enforces all eight passing cases in `test_multi_upstream.py`, including
 mixed-schema status/fsck and all-upstream fetch (`t0002.3` and `t0002.4`). Only
-the three unfinished write specifications remain non-blocking; they still run
+the two unfinished write specifications remain non-blocking; they still run
 there and in the full suite. No tests are marked skip or expected-failure.
 
 All 11 cases in `mwmap/tests/test_mapping_access.py` (`t0002.1`) and all 42 in

@@ -420,3 +420,57 @@ def mediawiki_edit_page(
     if edit_result.get("result") != "Success":
         raise MediaWikiError(f"unexpected edit result: {edit_result.get('result', 'unknown')}")
     return edit_result.get("newrevid", 0)
+
+
+def mediawiki_create_page(
+    api_url: str,
+    opener: request.OpenerDirector,
+    *,
+    title: str,
+    text: str,
+    csrf_token: str,
+    summary: str,
+) -> dict[str, Any]:
+    """Create a missing page by title; return its confirmed page/revision identity.
+
+    `createonly` makes MediaWiki refuse an existing title, including a page
+    created since pairing. This helper never retries as an ordinary edit and
+    leaves config/cache updates to its caller.
+    """
+    params = {
+        "action": "edit",
+        "title": title,
+        "createonly": "1",
+        "text": text,
+        "token": csrf_token,
+        "summary": summary,
+        "format": "json",
+    }
+    req = request.Request(
+        api_url,
+        data=parse.urlencode(params).encode("utf-8"),
+        headers={"User-Agent": USER_AGENT},
+    )
+    try:
+        with opener.open(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except error.URLError as exc:
+        raise MediaWikiError(f"failed to reach MediaWiki API at {api_url}: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise MediaWikiError(f"MediaWiki returned invalid JSON from {api_url}: {exc}") from exc
+
+    if not isinstance(data, dict):
+        raise MediaWikiError("MediaWiki create response was not an object")
+    if "error" in data:
+        api_error = data["error"]
+        raise MediaWikiError(
+            f"MediaWiki create failed ({api_error.get('code', 'unknown')}): "
+            f"{api_error.get('info', 'unknown error')}"
+        )
+    edit = data.get("edit")
+    if not isinstance(edit, dict) or edit.get("result") != "Success":
+        raise MediaWikiError("MediaWiki did not confirm page creation")
+    pageid, revid = edit.get("pageid"), edit.get("newrevid")
+    if any(type(value) is not int or value <= 0 for value in (pageid, revid)):
+        raise MediaWikiError("MediaWiki create response lacked valid pageid/newrevid")
+    return {"pageid": pageid, "revid": revid, "title": edit.get("title", title)}

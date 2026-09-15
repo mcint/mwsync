@@ -18,15 +18,15 @@ Both tools can edit the same `.mw` working files but keep independent sync state
 ## Checks
 
 ```bash
-pytest -q                                  # both suites from the root: 112 pass, 3 expected failures
+pytest -q                                  # both suites from the root: 113 pass, 2 expected failures
 pytest -q tests                            # legacy suite only (13 passing)
-pytest -q mwmap/tests                      # next-generation suite (99 passing, 3 failing)
+pytest -q mwmap/tests                      # next-generation suite (100 passing, 2 failing)
 ruff check --no-cache .                    # enforced lint baseline
 python3 -m py_compile mwsync.py ledecopy.py
 python3 mwsync.py --help && python3 mwmap/mwmap.py --help
 ```
 
-Those 3 failures are intentional TDD specifications for `tasks.org` task `t0002` (multi-upstream): two commit/push cases in `mwmap/tests/test_multi_upstream.py` and one creation case in `mwmap/tests/test_mediawiki.py`. Do not delete, skip, or hide them behind a narrower test run; report them separately from new failures. CI enforces lint, entry points, all legacy tests, and all passing next-generation tests. Only these three cases are deselected in the blocking step and displayed in a separate non-blocking step. Remove each deselection when its implementation lands.
+Those 2 failures are intentional TDD specifications for `tasks.org` task `t0002` (multi-upstream): two commit/push cases in `mwmap/tests/test_multi_upstream.py`. Do not delete, skip, or hide them behind a narrower test run; report them separately from new failures. CI enforces lint, entry points, all legacy tests, and all passing next-generation tests. Only these two cases are deselected in the blocking step and displayed in a separate non-blocking step. Remove each deselection when its implementation lands.
 
 `pytest.ini` pins `testpaths` on purpose. The checkout contains local-only symlinks kept out of git via `.git/info/exclude` — `mwmap2/` (the standalone pre-merge `mwmap` checkout, archive reference only), `mwsync-electowiki/` (a live working directory holding real article content), and `feb2026/`. Do not collect, lint, or edit through them.
 

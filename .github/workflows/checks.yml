@@ -35,11 +35,9 @@ jobs:
           pytest -q mwmap/tests
           --deselect=tests/test_multi_upstream.py::test_one_commit_can_push_to_each_tracked_upstream
           --deselect=tests/test_multi_upstream.py::test_push_creates_not_created_upstream_by_title
-          --deselect=tests/test_mediawiki.py::test_create_page_uses_title_and_createonly
       - name: Display t0002 failing specifications
         continue-on-error: true
         run: >-
           pytest -q
           mwmap/tests/test_multi_upstream.py::test_one_commit_can_push_to_each_tracked_upstream
           mwmap/tests/test_multi_upstream.py::test_push_creates_not_created_upstream_by_title
-          mwmap/tests/test_mediawiki.py::test_create_page_uses_title_and_createonly

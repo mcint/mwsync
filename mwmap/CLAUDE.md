@@ -157,11 +157,10 @@ init/remote/status path, and README.md for the full worked command list.
   make a change safely, stop and ask first. This matters most for sync, merge,
   page-identity, and revision-state behavior. Each test starts with a short
   (<500 char) comment stating its intent. See `../docs/testing.md`.
-- **3 tests fail on purpose.** Two commit/push cases in `tests/test_multi_upstream.py` plus
-  `test_mediawiki.py::test_create_page_uses_title_and_createonly` are written-
-  ahead specifications for root `tasks.org` task `t0002` (multi-upstream). That
+- **2 tests fail on purpose.** Two commit/push cases in `tests/test_multi_upstream.py`
+  are written-ahead specifications for root `tasks.org` task `t0002` (multi-upstream). That
   is the expected baseline until `t0002` lands — don't delete or skip them, and
-  report new failures separately from those 3. The count shrinks as `t0002`
+  report new failures separately from those 2. The count shrinks as `t0002`
   subtasks land; `tests/test_mapping_access.py` (`t0002.1`) and
   `tests/test_command_selection.py` (`t0002.2`) are fully green, as are the
   mixed-schema status/fsck and fetch/merge/pull/preview cases (`t0002.3–t0002.4`).
