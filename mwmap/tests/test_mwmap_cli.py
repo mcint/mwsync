@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -9,10 +10,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MWMAP = PROJECT_ROOT / "mwmap.py"
 
 
-def run_mwmap(*args):
+def run_mwmap(*args, cwd=PROJECT_ROOT, **env):
+    full_env = {k: v for k, v in os.environ.items() if k != "MWMAP_ROOT"}
+    full_env.update(env)
     return subprocess.run(
         [sys.executable, str(MWMAP), *args],
-        cwd=PROJECT_ROOT,
+        cwd=cwd,
+        env=full_env,
         capture_output=True,
         text=True,
     )
@@ -75,3 +79,43 @@ def test_remote_add_and_status_report_configured_remote(tmp_path):
     assert "electowiki" in status_text
     assert "mediawiki" in status_text
     assert "0 mappings" in status_text
+
+
+def test_root_defaults_to_mwmap_root_environment(tmp_path):
+    # A directory-scoped environment (direnv) should be able to name the
+    # workspace once: with MWMAP_ROOT set and no --root, commands act on that
+    # workspace even when run from a different directory.
+    workspace = tmp_path / "wiki"
+    elsewhere = tmp_path / "elsewhere"
+    workspace.mkdir()
+    elsewhere.mkdir()
+
+    result = run_mwmap("init", cwd=elsewhere, MWMAP_ROOT=str(workspace))
+
+    assert result.returncode == 0, result.stderr
+    assert (workspace / "_mwmap" / "mwmap.yaml").exists()
+    assert not (elsewhere / "_mwmap").exists()
+
+
+def test_root_flag_wins_over_mwmap_root_environment(tmp_path):
+    # Precedence is current directory < MWMAP_ROOT < --root, so an explicit
+    # flag must beat the environment default.
+    from_env = tmp_path / "from-env"
+    from_flag = tmp_path / "from-flag"
+    from_env.mkdir()
+    from_flag.mkdir()
+
+    result = run_mwmap("--root", str(from_flag), "init", MWMAP_ROOT=str(from_env))
+
+    assert result.returncode == 0, result.stderr
+    assert (from_flag / "_mwmap" / "mwmap.yaml").exists()
+    assert not (from_env / "_mwmap").exists()
+
+
+def test_empty_mwmap_root_means_current_directory(tmp_path):
+    # Shells often export empty strings; an empty MWMAP_ROOT should behave
+    # like an unset one and fall back to the current directory.
+    result = run_mwmap("init", cwd=tmp_path, MWMAP_ROOT="")
+
+    assert result.returncode == 0, result.stderr
+    assert (tmp_path / "_mwmap" / "mwmap.yaml").exists()

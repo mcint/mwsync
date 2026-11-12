@@ -73,8 +73,13 @@ try:
 except ImportError:
     yaml = None
 
-DEFAULT_CONFIG_PATH = "mwsync.yaml"
-DEFAULT_API_BASE = "https://electowiki.org/w/api.php"
+# Directory-scoped defaults (for example from direnv). Empty values count as
+# unset. Precedence is built-in < environment < mwsync.yaml < command line;
+# see docs/install.md.
+DEFAULT_CONFIG_PATH = os.environ.get("MWSYNC_CONFIG") or "mwsync.yaml"
+DEFAULT_API_BASE = (
+    os.environ.get("MWSYNC_API_BASE") or "https://electowiki.org/w/api.php"
+)
 DEFAULT_HISTORY_DEPTH = 50
 USER_AGENT = "mwsync/1.0 (+https://electowiki.org/)"
 NAMESPACE_CACHE_PATH = os.path.join("_cache", "_titles", "namespaces.json")
@@ -3542,7 +3547,8 @@ def main() -> None:
         description="Sync individual MediaWiki articles to and from local .mw files.",
         epilog=(
             "Credentials for push: set MWSYNC_MW_USER and MWSYNC_MW_PASSWORD "
-            "environment variables."
+            "environment variables. MWSYNC_CONFIG and MWSYNC_API_BASE set "
+            "the default config path and the default wiki API endpoint."
         ),
     )
     ap.add_argument(

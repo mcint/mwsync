@@ -7,6 +7,7 @@ Typical call stack:
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 from mwmap.commands.clone import run_clone
@@ -23,6 +24,10 @@ from mwmap.commands.remote import run_remote_add
 from mwmap.commands.status import run_status
 
 
+# Directory-scoped default for --root (for example from direnv); empty counts
+# as unset. See docs/install.md.
+ROOT_ENV = "MWMAP_ROOT"
+
 # Pull stays on the primary; commit can name several delivery targets.
 UPSTREAM_HELP = "Act on one tracked upstream by name (default: the mapping's primary)"
 
@@ -33,8 +38,11 @@ def build_cli_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--root",
         type=Path,
-        default=Path.cwd(),
-        help="Workspace root containing _mwmap/ (default: current directory)",
+        default=Path(os.environ.get(ROOT_ENV) or Path.cwd()),
+        help=(
+            "Workspace root containing _mwmap/ "
+            f"(default: ${ROOT_ENV}, else the current directory)"
+        ),
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
