@@ -13,6 +13,8 @@ the roadmap's explicit cutover.
   next-generation migration framework, in separate sections.
 - [Migration assessment](mwmap-migration-2026.md): code reuse and command parity.
 - [Testing](testing.md): shared contributor policy, commands, and known failures.
+- [Installing](install.md): venv installs, console commands, and per-directory
+  environment defaults (direnv).
 
 ## Next Generation
 

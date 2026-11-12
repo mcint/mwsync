@@ -1,0 +1,52 @@
+# Install metadata for the combined repository (tasks.org t0010.1).
+#
+# This adds an install path without moving any source: the root scripts stay
+# single-file modules that also run straight from a checkout, and the
+# next-generation package stays under mwmap/src/. See docs/install.md.
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mwsync"
+version = "0.1.0"
+description = "Git-like local editing workflow for MediaWiki pages"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rob Lanphier and contributors" }]
+# Floor measured by running the combined suite on each interpreter; see the
+# support table in docs/install.md before narrowing or widening it.
+requires-python = ">=3.8"
+dependencies = ["PyYAML>=6.0,<7"]
+
+[project.urls]
+Repository = "https://github.com/robla/mwsync"
+Issues = "https://github.com/robla/mwsync/issues"
+
+# Command names match the source-checkout script names. The t0007 cutover
+# decides the long-term names; change these there, not here.
+[project.scripts]
+mwsync = "mwsync:main"
+mwmap = "mwmap.cli:main"
+ledecopy = "ledecopy:main"
+catmgr = "catmgr:main"
+rcmgr = "rcmgr:main"
+wikimgr = "wikimgr:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = [
+    "mwsync.py",
+    "ledecopy.py",
+    "catmgr.py",
+    "rcmgr.py",
+    "wikimgr.py",
+    "mwmap/src/mwmap",
+]
+# Editable installs put these directories on sys.path, so edits to the
+# checkout take effect without reinstalling.
+dev-mode-dirs = ["mwmap/src", "."]
+
+[tool.hatch.build.targets.wheel.sources]
+"mwmap/src" = ""

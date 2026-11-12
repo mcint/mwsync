@@ -19,7 +19,7 @@ Both tools can edit the same `.mw` working files but keep independent sync state
 
 ```bash
 pytest -q                                  # all tests must pass; same command as CI
-pytest -q tests                            # legacy suite only (13 passing)
+pytest -q tests                            # legacy suite only (20 passing)
 pytest -q mwmap/tests                      # next-generation suite
 ruff check --no-cache .                    # enforced lint baseline
 python3 -m py_compile mwsync.py ledecopy.py
@@ -36,7 +36,7 @@ commit boundary unless explicitly requested. See `docs/testing.md` for the basel
 
 `mwsync.py` is a single-file Python 3 CLI that syncs individual MediaWiki articles between a local `.mw` working copy and a remote wiki (default: electowiki). Command shape and refs are deliberately git-like (`fetch` / `merge` / `commit` / `push` / `diff` / `log` / `show` / `checkout`).
 
-There is no build system. Commands run against the script directly:
+Nothing needs building. Commands run against the script directly (the checkout can also be installed into a venv, which adds `mwsync` / `mwmap` console commands and `MWSYNC_CONFIG` / `MWSYNC_API_BASE` / `MWMAP_ROOT` environment defaults; see `docs/install.md`):
 
 ```bash
 python3 mwsync.py --help                           # usage

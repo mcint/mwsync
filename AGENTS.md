@@ -35,7 +35,10 @@ state. Current code should detect it and produce a friendly migration/reset
 error, not silently read it.
 
 ## Build, Test, and Development Commands
-Use Python 3 directly; there is no build system.
+Use Python 3 directly from the checkout; nothing needs building. `pyproject.toml`
+additionally lets the checkout be installed into a venv (`uv pip install
+[--editable] .`), which provides `mwsync`, `mwmap`, and the companion tools as
+commands; see `docs/install.md`. Keep both ways of running the tools working.
 
 - `python3 -m py_compile mwsync.py ledecopy.py`: syntax check both scripts.
 - `python3 mwmap/mwmap.py --help`: show next-generation subcommands.
@@ -138,6 +141,10 @@ export MWSYNC_MW_PASSWORD='bot-password'
 ```
 
 Keep credential exports in an untracked local shell file.
+
+`MWSYNC_CONFIG`, `MWSYNC_API_BASE`, and `MWMAP_ROOT` supply per-directory
+defaults (built-in < environment < config file < command line); see
+`docs/install.md`.
 
 ## Environment Notes
 The user works in Crostini Debian on a Chromebook. Bubblewrap is version 0.8.0 by

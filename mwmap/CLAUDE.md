@@ -39,7 +39,9 @@ implementation history.
 - `python3 mwmap.py init && python3 mwmap.py clone https://electowiki.org/wiki/California` — smoke-test the first networked clone workflow.
 - `rg <term>` — search repository text.
 
-There is no build system, package metadata, or formatter configured yet. Lint
+There is no build step or formatter configured yet. Package metadata lives one
+level up in the root `pyproject.toml`, which installs this package and a
+`mwmap` console command (`docs/install.md`). Lint
 is configured one level up and does cover this subtree: run
 `ruff check --no-cache .` from the repo root (`ruff.toml`, enforced by
 `.github/workflows/checks.yml`).

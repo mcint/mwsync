@@ -1,0 +1,25 @@
+# Example direnv configuration for a wiki working directory.
+#
+# Copy to `.envrc` in the directory that holds your .mw files, edit, then run
+# `direnv allow`. See docs/install.md.
+
+# A venv private to this directory. `uv pip install` targets it because
+# VIRTUAL_ENV is exported; install mwsync once with, for example:
+#   uv pip install --editable /path/to/mwsync
+#   uv pip install git+https://github.com/robla/mwsync
+export VIRTUAL_ENV="$PWD/.venv"
+if [ ! -d "$VIRTUAL_ENV" ]; then
+    uv venv "$VIRTUAL_ENV"        # or: python3 -m venv "$VIRTUAL_ENV"
+fi
+PATH_add "$VIRTUAL_ENV/bin"
+
+# Defaults for this directory. Each is optional; an empty value counts as unset.
+# Command-line flags and an existing mwsync.yaml's wiki.api_base still win.
+#export MWSYNC_API_BASE="https://wiki.example.org/w/api.php"   # wiki for `mwsync init`
+#export MWSYNC_CONFIG="mwsync.yaml"                            # config file name
+#export MWMAP_ROOT="$PWD"                                      # mwmap workspace, from any subdirectory
+
+# Credentials belong in an untracked file, not here:
+#   export MWSYNC_MW_USER='User@BotName'
+#   export MWSYNC_MW_PASSWORD='bot-password'
+source_env_if_exists .envrc.local

@@ -3,6 +3,12 @@
 This directory contains optional integration files for local development and
 interactive use. Nothing here is required by the core Python scripts.
 
+## direnv Example
+
+`envrc.example` is a starting `.envrc` for a wiki working directory: a private
+venv to install `mwsync` into, plus the `MWSYNC_API_BASE`, `MWSYNC_CONFIG`, and
+`MWMAP_ROOT` defaults. See [docs/install.md](../docs/install.md).
+
 ## Bash Completion
 
 `mwsync.bash` provides Bash tab completion for `mwsync.py` and the supported

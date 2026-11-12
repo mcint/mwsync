@@ -39,7 +39,8 @@
 
 ## Building and Running
 
-There is no build system. Run scripts directly with Python 3.
+Nothing needs building. Run scripts directly with Python 3, or install the
+checkout into a venv for console commands (see `docs/install.md`).
 
 ### mwsync.py
 - **Help:** `python3 mwsync.py --help`

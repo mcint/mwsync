@@ -43,8 +43,8 @@ Install test and lint dependencies with `pip install -r requirements-dev.txt`.
 CI enforces the complete combined `pytest -q` and Ruff lint. There are no test
 exclusions, expected failures, or non-blocking test steps.
 
-The combined baseline verified on 2026-09-15 is 133 passing tests (13 legacy,
-120 next-generation). Both original multi-upstream write specifications pass.
+The combined baseline verified on 2026-11-11 is 143 passing tests (20 legacy,
+123 next-generation). Both original multi-upstream write specifications pass.
 Recovery coverage includes rejected creation, cache/config/fetch failures after
 a confirmed save, retry without duplicate publication, cache deletion, staged
 preview, explicit delivery intent, and migrated legacy pending edits.

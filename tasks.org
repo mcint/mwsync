@@ -455,6 +455,14 @@ Do this after the page workflow and state format stop changing rapidly.
 Declare supported Python and dependency versions and install =mwsync= plus any
 temporary compatibility aliases without relying on a source checkout.
 
+Partial (2026-11-11): root =pyproject.toml= installs the existing root modules
+and the =mwmap= package unmoved, with console commands named after the current
+scripts, a measured =requires-python=, and =MWSYNC_CONFIG= / =MWSYNC_API_BASE=
+/ =MWMAP_ROOT= environment defaults; see =docs/install.md=.  Remaining: the
+compatibility aliases, which wait on t0007.1, the companion-tool command names,
+which wait on t0011.2, an installed-package check in CI, and adding
+=MWMAP_ROOT= to the t0007.4 name inventory.
+
 *** TODO [#C] t0010.2 Define versions, releases, and configuration stability
 Publish compatibility expectations, migration policy, changelog practice, and
 security guidance before encouraging broader use.
